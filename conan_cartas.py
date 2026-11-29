@@ -260,12 +260,13 @@ def main(argv=None):
     parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene Mazos y Cartas sueltas.txt")
     args = parser.parse_args(argv)
     root = args.directorio.resolve()
-    output = root / "web" / "cartas.json"
-    cache_path = root / "web" / "traducciones.json"
+    output = root / "docs" / "cartas.json"
+    cache_path = root / "docs" / "traducciones.json"
     try:
         for name in ("cartas.json", "traducciones.json"):
-            if (root / name).exists():
-                raise ValueError(f"Se encontro {root / name}; mueve o compara el archivo con {root / 'web' / name} antes de continuar")
+            for old_path in (root / name, root / "web" / name):
+                if old_path.exists():
+                    raise ValueError(f"Se encontro {old_path}; mueve o compara el archivo con {root / 'docs' / name} antes de continuar")
         if args.actualizar_enlaces:
             return update_links(output)
         ids = read_inputs(root)

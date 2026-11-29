@@ -48,11 +48,11 @@ Para descargar sin traducir ni usar una clave:
 python .\conan_cartas.py --sin-traduccion
 ```
 
-Después puedes ejecutar el comando normal para descargar y traducir. Cada carta encontrada se guarda en `web/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `web`.
+Después puedes ejecutar el comando normal para descargar y traducir. Cada carta encontrada se guarda en `docs/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `docs`.
 
 ## Resultado
 
-`web/cartas.json` contiene una lista de objetos, uno por ID, aunque aparezca varias veces o en distintos TXT. El campo `mazos` es una lista con los nombres de los archivos de mazo sin `.txt`, por ejemplo `["Mazo A", "Mazo B"]`. Una carta que solo está en `Cartas sueltas.txt` tiene `"mazos": []`. Las repeticiones de un ID dentro del mismo mazo no se registran en el JSON.
+`docs/cartas.json` contiene una lista de objetos, uno por ID, aunque aparezca varias veces o en distintos TXT. El campo `mazos` es una lista con los nombres de los archivos de mazo sin `.txt`, por ejemplo `["Mazo A", "Mazo B"]`. Una carta que solo está en `Cartas sueltas.txt` tiene `"mazos": []`. Las repeticiones de un ID dentro del mismo mazo no se registran en el JSON.
 
 Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
 
@@ -62,7 +62,7 @@ Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `
 
 Al ejecutar el script se sincronizan los mazos de todas las cartas ya guardadas con los TXT, antes de hacer descargas. El JSON conserva las cartas existentes aunque se eliminen de los TXT, pero sus mazos se actualizan a `[]`; para quitarlas del catálogo, edita el JSON. Si no hay ningún ID en los TXT, el script avisa sin actualizar el archivo. Al actualizar una carta, se conservan sus traducciones anteriores cuando el texto japonés no cambió.
 
-Las traducciones automáticas pueden contener errores, especialmente nombres y terminología del juego. `web/traducciones.json` guarda una caché para no volver a consumir cuota por textos ya traducidos. `--sin-traduccion` no usa la caché ni solicita traducciones, pero conserva las traducciones ya presentes en el JSON para textos que no hayan cambiado.
+Las traducciones automáticas pueden contener errores, especialmente nombres y terminología del juego. `docs/traducciones.json` guarda una caché para no volver a consumir cuota por textos ya traducidos. `--sin-traduccion` no usa la caché ni solicita traducciones, pero conserva las traducciones ya presentes en el JSON para textos que no hayan cambiado.
 
 Si el JSON se creó antes de incluir enlaces de imagen, actualízalos sin traducir ni usar DeepL:
 
@@ -74,14 +74,14 @@ Consulta el catálogo para cada ID del JSON y guarda cada actualización inmedia
 
 ## Página web para jugar
 
-La carpeta `web` contiene una página estática: filtra por mazo o selecciona **Todas las cartas**, busca por ID o texto y toca una carta para ver su imagen, habilidad en inglés y texto original. La vista de todas incluye tanto las cartas de mazos como las sueltas. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
+La carpeta `docs` contiene una página estática: filtra por mazo o selecciona **Todas las cartas**, busca por ID o texto y toca una carta para ver su imagen, habilidad en inglés y texto original. La vista de todas incluye tanto las cartas de mazos como las sueltas. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
 
-El descargador usa directamente `web/cartas.json`; no hace falta copiarlo. Si quedan JSON de versiones anteriores en la carpeta principal, compara su contenido con los de `web` y muévelos o elimina los duplicados antes de ejecutar el script.
+El descargador usa directamente `docs/cartas.json`; no hace falta copiarlo. Si quedan JSON de versiones anteriores en la carpeta principal o en `web`, compara su contenido con los de `docs` y muévelos o elimina los duplicados antes de ejecutar el script.
 
 Para probarla en el computador, ejecuta desde la carpeta del proyecto:
 
 ```powershell
-python -m http.server 8000 --bind 127.0.0.1 --directory web
+python -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
 Abre `http://localhost:8000` en el navegador. No abras el HTML directamente: el navegador puede bloquear la lectura del JSON.
@@ -89,9 +89,9 @@ Abre `http://localhost:8000` en el navegador. No abras el HTML directamente: el 
 Para verla en un celular conectado a la misma red Wi-Fi, en lugar del comando anterior usa:
 
 ```powershell
-python -m http.server 8000 --bind 0.0.0.0 --directory web
+python -m http.server 8000 --bind 0.0.0.0 --directory docs
 ```
 
-Consulta la dirección IPv4 local del computador con `ipconfig` y abre `http://DIRECCION-IP:8000` en el celular. El firewall podría pedir autorización. Usa esta opción solo en una red de confianza: cualquiera en esa red que pueda conectarse podrá ver los archivos de `web`, incluida la caché de traducciones. Detén el servidor con `Ctrl+C`.
+Consulta la dirección IPv4 local del computador con `ipconfig` y abre `http://DIRECCION-IP:8000` en el celular. El firewall podría pedir autorización. Usa esta opción solo en una red de confianza: cualquiera en esa red que pueda conectarse podrá ver los archivos de `docs`, incluida la caché de traducciones. Detén el servidor con `Ctrl+C`.
 
-También puedes publicar `web` en un alojamiento estático para abrirlo desde cualquier lugar. La web no necesita `traducciones.json`, así que puedes excluirlo de la publicación. No publiques `.env` ni la carpeta completa del proyecto. Cada vez que actualices las cartas, vuelve a publicar el catálogo. No hay traducción ni descarga de datos desde la página.
+También puedes publicar `docs` en un alojamiento estático para abrirlo desde cualquier lugar. La web no necesita `traducciones.json`, así que puedes excluirlo de la publicación. No publiques `.env` ni la carpeta completa del proyecto. Cada vez que actualices las cartas, vuelve a publicar el catálogo. No hay traducción ni descarga de datos desde la página.
