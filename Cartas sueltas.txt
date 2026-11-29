@@ -1,0 +1,1 @@
+# Escribe aqui los IDs de cartas que no pertenecen a un mazo.

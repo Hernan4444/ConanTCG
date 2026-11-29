@@ -1,0 +1,19 @@
+# Escribe un ID por linea, por ejemplo:
+# 0903
+# Repite el ID en otra linea por cada copia adicional.
+P004
+0119
+0120
+0121
+0122
+0123
+0124
+0125
+0047
+0126
+0127
+0128
+0129
+0130
+0131
+0132

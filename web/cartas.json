@@ -1,0 +1,514 @@
+[
+  {
+    "card_id": "P004",
+    "type": "パートナー",
+    "type_en": "Partner",
+    "color": "白",
+    "color_en": "White",
+    "category": "",
+    "category_en": "",
+    "feature": "【解決編】【事件解決】【スリープ】：自分の証拠が事件レベルの数以上ある場合、ゲームに勝利する。\n【アシスト】【スリープ】：FILEエリアに移動する。自分のFILEエリアにカードが7枚以上ある場合、事件を解決編にする。",
+    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the Solution Phase.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=P004",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013020295439.jpg"
+  },
+  {
+    "card_id": "0119",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "怪盗",
+    "category_en": "Master Thief",
+    "feature": "【パートナー白】【登場時】手札を1枚リムーブしてもよい。そうした場合、キャラを1枚まで選び、スタンさせ、自分は証拠を1つ得る。（スタン状態のキャラをアクティブにする場合、代わりにスリープさせる）",
+    "feature_en": "[Partner: White] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 Character, Stun it, and gain 1 Evidence. (If you activate a Stunned Character, put it to Sleep instead.)",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0119",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117398403.jpg"
+  },
+  {
+    "card_id": "0120",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "怪盗",
+    "category_en": "Master Thief",
+    "feature": "【パートナー白】〚迅速〛（登場したターンからすぐに推理かアクションできる）",
+    "feature_en": "[Partner White] 〚Swift〛 (Can perform a deduction or action immediately upon appearing)",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0120",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117401793.jpg"
+  },
+  {
+    "card_id": "0121",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "怪盗",
+    "category_en": "Master Thief",
+    "feature": "【相手ターン中】【現場リムーブ時】レベル5以下のスリープ状態のキャラを1枚まで選び、スタンさせる。（スタン状態のキャラをアクティブにする場合、代わりにスリープさせる）",
+    "feature_en": "[During the opponent's turn] [When removed from the field] Choose up to one Sleeping character of Level 5 or lower and put it into Stun. (If you activate a character in Stun, put it into Sleep instead.)",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0121",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117404423.jpg"
+  },
+  {
+    "card_id": "0122",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "高校生",
+    "category_en": "High school student",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0122",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117407011.jpg"
+  },
+  {
+    "card_id": "0123",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "警察,警視庁",
+    "category_en": "Police, Metropolitan Police Department",
+    "feature": "【パートナー白】〚突撃〛（登場したターンからすぐにアクションできる）",
+    "feature_en": "[Partner White] 〚Charge〛 (Can take an action immediately on the turn it appears)",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0123",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117409326.jpg"
+  },
+  {
+    "card_id": "0124",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "探偵,高校生",
+    "category_en": "Detective, High School Student",
+    "feature": "【ターン1】このキャラが推理かアクションしたとき、カードを1枚引く。",
+    "feature_en": "[Turn 1] When this character performs a deduction or an action, draw 1 card.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0124",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117412340.jpg"
+  },
+  {
+    "card_id": "0125",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "探偵,高校生",
+    "category_en": "Detective, High School Student",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0125",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013117415686.jpg"
+  },
+  {
+    "card_id": "0047",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "高校生,鈴木財閥",
+    "category_en": "High School Student, Suzuki Conglomerate",
+    "feature": "【登場時】自分のデッキのカードを上から4枚見る。その中から【白】のカードを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。カードを手札に加えた場合、手札を1枚リムーブする。",
+    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [White] card from among them and add it to your hand, then return the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0047",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013041168314.jpg"
+  },
+  {
+    "card_id": "0126",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "高校生,鈴木財閥",
+    "category_en": "High School Student, Suzuki Conglomerate",
+    "feature": "〚ミスリード1〛（相手の推理に対し、スリープさせることでLP－1する）",
+    "feature_en": "〚Mislead 1〛 (When your opponent makes a deduction, put them to sleep to reduce their LP by 1)",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0126",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132352952.jpg"
+  },
+  {
+    "card_id": "0127",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "高校生,空手家",
+    "category_en": "High school student, karateka",
+    "feature": "自分のターン終了時、手札を1枚リムーブしてもよい。そうした場合、このキャラをアクティブにする。",
+    "feature_en": "At the end of your turn, you may remove one card from your hand. If you do, make this character active.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0127",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132355294.jpg"
+  },
+  {
+    "card_id": "0128",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "鈴木財閥",
+    "category_en": "Suzuki Conglomerate",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0128",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132360893.jpg"
+  },
+  {
+    "card_id": "0129",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "白",
+    "color_en": "White",
+    "category": "鈴木財閥",
+    "category_en": "Suzuki Conglomerate",
+    "feature": "【相手ターン中】【現場リムーブ時】カードを1枚引く。",
+    "feature_en": "[During your opponent's turn] [When removed from the field] Draw 1 card.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0129",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132364703.jpg"
+  },
+  {
+    "card_id": "0130",
+    "type": "イベント",
+    "type_en": "Events",
+    "color": "白",
+    "color_en": "White",
+    "category": "",
+    "category_en": "",
+    "feature": "自分のデッキのカードを上から3枚見る。その中から【白】のキャラを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。手札から自分のFILEエリアの枚数以下のレベルの【白】のキャラを1枚まで登場させる。",
+    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 【White】 character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 【White】 character from your hand whose level is equal to or lower than the number of cards in your FILE area.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0130",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1735287759513292.jpg"
+  },
+  {
+    "card_id": "0131",
+    "type": "イベント",
+    "type_en": "Events",
+    "color": "白",
+    "color_en": "White",
+    "category": "",
+    "category_en": "",
+    "feature": "【パートナー白】（パートナーが条件を満たしている場合、この能力か効果を使える）AP8000以下のキャラを1枚まで選び、リムーブする。",
+    "feature_en": "[Partner White] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0131",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132370599.jpg"
+  },
+  {
+    "card_id": "0132",
+    "type": "事件",
+    "type_en": "Incident",
+    "color": "白",
+    "color_en": "White",
+    "category": "",
+    "category_en": "",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D03 (Kaito Kid)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0132",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132373311.jpg"
+  },
+  {
+    "card_id": "P005",
+    "type": "パートナー",
+    "type_en": "Partner",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "",
+    "category_en": "",
+    "feature": "【解決編】【事件解決】【スリープ】：自分の証拠が事件レベルの数以上ある場合、ゲームに勝利する。\n【アシスト】【スリープ】：FILEエリアに移動する。自分のFILEエリアにカードが7枚以上ある場合、事件を解決編にする。",
+    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the Solution Phase.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=P005",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013041191479.jpg"
+  },
+  {
+    "card_id": "0133",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI,赤井家",
+    "category_en": "FBI, the Akai Family",
+    "feature": "【パートナー赤】【登場時】手札を1枚リムーブしてもよい。そうした場合、AP8000以下のキャラを1枚まで選び、リムーブする。",
+    "feature_en": "[Partner Red] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 character with AP of 8,000 or less and remove it.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0133",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132379611.jpg"
+  },
+  {
+    "card_id": "0134",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI,赤井家",
+    "category_en": "FBI, the Akai Family",
+    "feature": "【パートナー赤】〚迅速〛（登場したターンからすぐに推理かアクションできる）",
+    "feature_en": "[Partner Red] 〚Swift〛 (Can deduce or take an action immediately upon appearing)",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0134",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132382924.jpg"
+  },
+  {
+    "card_id": "0135",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI,赤井家",
+    "category_en": "FBI, the Akai Family",
+    "feature": "〚ブレット〛（このキャラのアクションはガードできない）",
+    "feature_en": "〚Bullet〛 (You cannot block this character's attack)",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0135",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132385566.jpg"
+  },
+  {
+    "card_id": "0136",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "探偵,高校生,赤井家",
+    "category_en": "Detective, High School Student, The Akai Family",
+    "feature": "自分の現場にいるキャラがアクション［事件］したとき、ターン終了時までこのキャラは〚突撃〛（登場したターンからすぐにアクションできる）を持つ。",
+    "feature_en": "When a character on your side of the board performs the [Incident] action, that character gains “Charge” (allowing it to take an action immediately upon entering the game) until the end of the turn.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0136",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132388746.jpg"
+  },
+  {
+    "card_id": "0137",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "棋士,赤井家",
+    "category_en": "Professional Go Player, the Akai Family",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0137",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132391355.jpg"
+  },
+  {
+    "card_id": "0138",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "赤井家",
+    "category_en": "The Akai Family",
+    "feature": "〚ミスリード1〛（相手の推理に対し、スリープさせることでLP－1する）\n【ターン1】自分の現場にいるキャラのアクション［事件］によって証拠を得たとき、手札を1枚リムーブしてもよい。そうした場合、証拠を1つ得る。",
+    "feature_en": "〚Mislead 1〛 (When an opponent uses \"Sleep\" in response to your deduction, their LP is reduced by 1)\n[Turn 1] When you obtain evidence through the [Incident] action of a character at your crime scene, you may remove one card from your hand. If you do so, you gain one piece of evidence.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0138",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132394119.jpg"
+  },
+  {
+    "card_id": "0139",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "探偵,高校生,赤井家",
+    "category_en": "Detective, High School Student, The Akai Family",
+    "feature": "〚ミスリード1〛（相手の推理に対し、スリープさせることでLP－1する）",
+    "feature_en": "〚Mislead 1〛 (When your opponent makes a deduction, put them to sleep to reduce their LP by 1)",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0139",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132396448.jpg"
+  },
+  {
+    "card_id": "0140",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "CIA",
+    "category_en": "CIA",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0140",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132399068.jpg"
+  },
+  {
+    "card_id": "0141",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI",
+    "category_en": "FBI",
+    "feature": "【相手ターン中】【現場リムーブ時】相手は手札を1枚リムーブする。",
+    "feature_en": "[During the opponent's turn] [When removed from the field] The opponent removes 1 card from their hand.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0141",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132402737.jpg"
+  },
+  {
+    "card_id": "0062",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI",
+    "category_en": "FBI",
+    "feature": "【登場時】自分のデッキのカードを上から4枚見る。その中から【赤】のカードを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。カードを手札に加えた場合、手札を1枚リムーブする。",
+    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [Red] card from among them and add it to your hand, then move the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0062",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013053521689.jpg"
+  },
+  {
+    "card_id": "0142",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI",
+    "category_en": "FBI",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0142",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013132407246.jpg"
+  },
+  {
+    "card_id": "0143",
+    "type": "キャラ",
+    "type_en": "Character",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "FBI",
+    "category_en": "FBI",
+    "feature": "【パートナー赤】〚突撃〛（登場したターンからすぐにアクションできる）",
+    "feature_en": "[Partner Red] 〚Charge〛 (Can take an action immediately upon appearing)",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0143",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013167754975.jpg"
+  },
+  {
+    "card_id": "0144",
+    "type": "イベント",
+    "type_en": "Events",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "",
+    "category_en": "",
+    "feature": "自分のデッキのカードを上から3枚見る。その中から【赤】のキャラを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。手札から自分のFILEエリアの枚数以下のレベルの【赤】のキャラを1枚まで登場させる。",
+    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 【Red】 character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 【Red】 character from your hand whose level is equal to or lower than the number of cards in your FILE area.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0144",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1735287801264696.jpg"
+  },
+  {
+    "card_id": "0145",
+    "type": "イベント",
+    "type_en": "Events",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "",
+    "category_en": "",
+    "feature": "【パートナー赤】（パートナーが条件を満たしている場合、この能力か効果を使える）AP8000以下のキャラを1枚まで選び、リムーブする。",
+    "feature_en": "[Partner Red] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0145",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013167763076.jpg"
+  },
+  {
+    "card_id": "0146",
+    "type": "事件",
+    "type_en": "Incident",
+    "color": "赤",
+    "color_en": "Red",
+    "category": "",
+    "category_en": "",
+    "feature": "",
+    "feature_en": "",
+    "mazos": [
+      "CT-D04 (Akai Shuichi)"
+    ],
+    "source_url": "https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/?freeword=0146",
+    "image_url": "https://www.takaratomy.co.jp/products/conan-cardgame/storage/card/1714013167770207.jpg"
+  }
+]

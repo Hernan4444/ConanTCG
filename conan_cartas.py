@@ -1,0 +1,324 @@
+#!/usr/bin/env python3
+"""Descarga cartas de Detective Conan y las traduce con DeepL."""
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urljoin
+from urllib.request import Request, urlopen
+
+from dotenv import dotenv_values
+
+
+ROOT = Path(__file__).resolve().parent
+SITE = "https://www.takaratomy.co.jp/products/conan-cardgame/"
+SEARCH_URL = urljoin(SITE, "cardlist/")
+CARDS_URL = urljoin(SITE, "cardlist/cards")
+IMAGE_URL = urljoin(SITE, "storage/card/")
+TRANSLATED_FIELDS = ("type", "color", "category", "feature")
+CARD_FIELDS = ("card_id", "type", "type_en", "color", "color_en",
+               "category", "category_en", "feature", "feature_en")
+LINK_FIELDS = ("source_url", "image_url")
+JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
+ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
+
+
+class CardListParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_list = False
+        self.last_page = None
+        self.cards = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "ul" and attrs.get("id") == "cardList":
+            self.in_list = True
+            self.last_page = int(attrs["data-last-page"])
+        elif self.in_list and tag == "img" and attrs.get("data"):
+            self.cards.append(json.loads(attrs["data"]))
+
+    def handle_endtag(self, tag):
+        if tag == "ul" and self.in_list:
+            self.in_list = False
+
+
+def request_bytes(url, *, data=None, headers=None):
+    request = Request(url, data=data, headers={
+        "User-Agent": "ConanCardCollector/1.0 (personal card catalogue)",
+        **(headers or {}),
+    })
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=30) as response:
+                return response.read()
+        except HTTPError as exc:
+            if (exc.code == 429 or 500 <= exc.code <= 599) and attempt < 2:
+                time.sleep(2 ** attempt)
+                continue
+            trace = exc.headers.get("X-Trace-ID")
+            suffix = f" (X-Trace-ID: {trace})" if trace else ""
+            raise RuntimeError(f"HTTP {exc.code} al consultar {url}{suffix}") from exc
+        except URLError as exc:
+            raise RuntimeError(f"No se pudo consultar {url}: {exc.reason}") from exc
+    raise RuntimeError(f"No se pudo consultar {url}")
+
+
+def find_card(card_id):
+    query = urlencode({"freeword": card_id})
+    parser = CardListParser()
+    parser.feed(request_bytes(f"{SEARCH_URL}?{query}").decode("utf-8"))
+    if parser.last_page is None:
+        raise ValueError("La pagina no contiene la lista de cartas esperada")
+    for card in parser.cards:
+        if card.get("card_id") == card_id:
+            return card
+    for page in range(2, parser.last_page + 1):
+        time.sleep(0.3)
+        result = json.loads(request_bytes(f"{CARDS_URL}?page={page}&{query}"))
+        for card in result["data"]:
+            if card.get("card_id") == card_id:
+                return card
+    return None
+
+
+def read_inputs(root):
+    deck_dir = root / "Mazos"
+    paths = sorted(deck_dir.glob("*.txt"), key=lambda path: path.name.casefold())
+    loose = root / "Cartas sueltas.txt"
+    if loose.is_file():
+        paths.append(loose)
+    ids = {}
+    for path in paths:
+        for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            card_id = line.strip()
+            if not card_id or card_id.startswith("#"):
+                continue
+            if not ID_PATTERN.fullmatch(card_id):
+                raise ValueError(f"{path}, linea {number}: ID invalido: {card_id!r}")
+            decks = ids.setdefault(card_id, [])
+            if path != loose and path.stem not in decks:
+                decks.append(path.stem)
+    return ids
+
+
+def load_cache(path):
+    if not path.exists():
+        return {}
+    cache = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(cache, dict) or not all(
+        isinstance(k, str) and isinstance(v, str) for k, v in cache.items()
+    ):
+        raise ValueError(f"Cache de traduccion invalida: {path}")
+    return cache
+
+
+def save_cache(path, cache):
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(path)
+
+
+def translate_texts(texts, key, pro, cache, cache_path):
+    missing = list(dict.fromkeys(text for text in texts if text not in cache))
+    endpoint = "https://api.deepl.com/v2/translate" if pro else "https://api-free.deepl.com/v2/translate"
+    while missing:
+        batch = []
+        while missing and len(batch) < 50:
+            candidate = batch + [missing[0]]
+            payload = json.dumps({
+                "text": candidate, "source_lang": "JA", "target_lang": "EN",
+            }, ensure_ascii=False).encode("utf-8")
+            if len(payload) > 100_000:
+                if not batch:
+                    raise ValueError("Un texto de carta supera el limite de la solicitud a DeepL")
+                break
+            batch.append(missing.pop(0))
+        payload = json.dumps({
+            "text": batch, "source_lang": "JA", "target_lang": "EN",
+        }, ensure_ascii=False).encode("utf-8")
+        result = json.loads(request_bytes(endpoint, data=payload, headers={
+            "Authorization": f"DeepL-Auth-Key {key}",
+            "Content-Type": "application/json",
+        }))
+        translations = result.get("translations")
+        if not isinstance(translations, list) or len(translations) != len(batch):
+            raise ValueError("La respuesta de DeepL no contiene todas las traducciones")
+        translated = [item["text"] for item in translations]
+        if not all(isinstance(item, str) and item for item in translated):
+            raise ValueError("DeepL devolvio una traduccion vacia o invalida")
+        cache.update(zip(batch, translated))
+        save_cache(cache_path, cache)
+
+
+def load_cards(path):
+    if not path.exists():
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(data, list):
+        raise ValueError(f"El archivo {path} debe contener una lista de cartas")
+    cards = {}
+    for row in data:
+        if (not isinstance(row, dict)
+                or not set(CARD_FIELDS) <= set(row)
+                or not set(row) <= set(CARD_FIELDS) | set(LINK_FIELDS) | {"mazos"}
+                or not all(isinstance(row[field], str) for field in CARD_FIELDS)
+                or not all(isinstance(row.get(field, ""), str) for field in LINK_FIELDS)
+                or not ID_PATTERN.fullmatch(row["card_id"])
+                or not isinstance(row.get("mazos", []), list)
+                or not all(isinstance(deck, str) and deck for deck in row.get("mazos", []))
+                or len(row.get("mazos", [])) != len(set(row.get("mazos", [])))):
+            raise ValueError(f"Carta invalida en {path}; no se modifico el JSON")
+        row.setdefault("mazos", [])
+        card_id = row["card_id"]
+        row.setdefault("source_url", source_url(card_id))
+        row.setdefault("image_url", "")
+        if card_id in cards:
+            raise ValueError(f"ID duplicado {card_id} en {path}; no se modifico el JSON")
+        cards[card_id] = row
+    return cards
+
+
+def source_url(card_id):
+    return f"{SEARCH_URL}?{urlencode({'freeword': card_id})}"
+
+
+def image_url(card):
+    path = card.get("main_path")
+    return urljoin(IMAGE_URL, path) if path else ""
+
+
+def card_row(card, cache, previous=None, decks=None):
+    row = {
+        "card_id": card["card_id"],
+        "mazos": list(decks or []),
+        "source_url": source_url(card["card_id"]),
+        "image_url": image_url(card) or (previous.get("image_url", "") if previous else ""),
+        "type": card.get("type") or "",
+        "color": card.get("color") or "",
+        "category": ", ".join(card.get(f"category{i}") or "" for i in range(1, 4) if card.get(f"category{i}")),
+        "feature": card.get("feature") or "",
+    }
+    for field in TRANSLATED_FIELDS:
+        value = row[field]
+        translated = cache.get(value, "" if JAPANESE.search(value) else value)
+        if not translated and previous and previous[field] == value:
+            translated = previous[f"{field}_en"]
+        row[f"{field}_en"] = translated
+    return row
+
+
+def sync_decks(cards, ids):
+    for card_id, card in cards.items():
+        card["mazos"] = list(ids.get(card_id, []))
+
+
+def write_cards(path, cards):
+    content = json.dumps(list(cards.values()), ensure_ascii=False, indent=2) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(content, encoding="utf-8")
+    temporary.replace(path)
+
+
+def update_links(output):
+    cards = load_cards(output)
+    if not cards:
+        raise ValueError(f"No hay cartas en {output}")
+    missing = []
+    for card_id, row in cards.items():
+        print(f"Buscando enlaces de {card_id}...", flush=True)
+        card = find_card(card_id)
+        if card is None:
+            print(f"No se encontro el ID exacto {card_id}.", file=sys.stderr)
+            missing.append(card_id)
+        else:
+            url = image_url(card)
+            if not url:
+                print(f"No hay imagen para {card_id} en el catalogo.", file=sys.stderr)
+                missing.append(card_id)
+            row["source_url"] = source_url(card_id)
+            if url:
+                row["image_url"] = url
+            write_cards(output, cards)
+        time.sleep(0.3)
+    print(f"Enlaces guardados en {output}")
+    return 1 if missing else 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sin-traduccion", action="store_true", help="Descargar solo los datos japoneses")
+    parser.add_argument("--deepl-pro", action="store_true", help="Usar el endpoint de DeepL API Pro")
+    parser.add_argument("--actualizar-enlaces", action="store_true", help="Actualizar enlaces del JSON sin traducir")
+    parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene Mazos y Cartas sueltas.txt")
+    args = parser.parse_args(argv)
+    root = args.directorio.resolve()
+    output = root / "web" / "cartas.json"
+    cache_path = root / "web" / "traducciones.json"
+    try:
+        for name in ("cartas.json", "traducciones.json"):
+            if (root / name).exists():
+                raise ValueError(f"Se encontro {root / name}; mueve o compara el archivo con {root / 'web' / name} antes de continuar")
+        if args.actualizar_enlaces:
+            return update_links(output)
+        ids = read_inputs(root)
+        if not ids:
+            raise ValueError("No hay IDs en Mazos/*.txt ni en Cartas sueltas.txt")
+        key = ""
+        if not args.sin_traduccion:
+            if "DEEPL_API_KEY" in os.environ:
+                key = os.environ["DEEPL_API_KEY"].strip()
+            else:
+                key = (dotenv_values(ROOT / ".env").get("DEEPL_API_KEY") or "").strip()
+            if not key:
+                raise ValueError("Configura DEEPL_API_KEY en .env o usa --sin-traduccion")
+            if args.deepl_pro and key.endswith(":fx"):
+                raise ValueError("La clave es de DeepL API Free; ejecuta el script sin --deepl-pro")
+        cache = load_cache(cache_path) if not args.sin_traduccion else {}
+        cards = load_cards(output)
+        if cards:
+            sync_decks(cards, ids)
+            write_cards(output, cards)
+        missing = []
+        found = 0
+        for card_id in ids:
+            print(f"Buscando {card_id}...", flush=True)
+            card = find_card(card_id)
+            if card is None:
+                missing.append(card_id)
+                print(f"No se encontro el ID exacto {card_id}.", file=sys.stderr)
+            else:
+                found += 1
+                previous = cards.get(card_id)
+                cards[card_id] = card_row(card, cache, previous, ids[card_id])
+                if not image_url(card):
+                    print(f"No hay imagen para {card_id} en el catalogo.", file=sys.stderr)
+                write_cards(output, cards)
+                if not args.sin_traduccion:
+                    texts = [cards[card_id][field] for field in TRANSLATED_FIELDS
+                             if JAPANESE.search(cards[card_id][field])]
+                    try:
+                        translate_texts(texts, key, args.deepl_pro, cache, cache_path)
+                    finally:
+                        cards[card_id] = card_row(card, cache, previous, ids[card_id])
+                        write_cards(output, cards)
+                print(f"Guardada {card_id} en {output}", flush=True)
+            time.sleep(0.3)
+        if not found:
+            raise ValueError("No se encontro ninguna carta en el catalogo")
+        print(f"Guardado: {output}")
+        return 1 if missing else 0
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

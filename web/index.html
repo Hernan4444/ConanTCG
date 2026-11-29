@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <meta name="description" content="Consulta rápida de traducciones para Detective Conan Card Game.">
+  <title>Conan Card Companion</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="catalog" aria-label="Catálogo de cartas">
+      <div class="controls">
+        <div class="search-wrap">
+          <label for="search">BUSCAR UNA CARTA</label>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4 4"></path></svg>
+            <input id="search" type="search" placeholder="Busca por ID, habilidad o tipo..." autocomplete="off" disabled>
+            <span class="search-shortcut" aria-hidden="true">ID / TEXTO</span>
+          </div>
+        </div>
+        <div class="deck-wrap">
+          <div class="control-label"><span>FILTRAR POR MAZO</span><span class="scroll-hint">DESLIZA <span aria-hidden="true">→</span></span></div>
+          <div id="deck-filters" class="deck-filters" role="group" aria-label="Filtrar por mazo"></div>
+        </div>
+      </div>
+
+      <div class="results-heading">
+        <h1 id="results-title">Todas las cartas</h1>
+        <p id="result-count" class="result-count" aria-live="polite">CARGANDO...</p>
+      </div>
+      <div id="message" class="message" role="status">Cargando cartas...</div>
+      <div id="card-grid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer"><p>Traducciones automáticas · Consulta el texto original si tienes dudas.</p></footer>
+
+  <dialog id="card-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-top">
+        <span class="dialog-kicker"><span class="status-dot"></span> VISTA DE CARTA</span>
+        <button id="close-dialog" class="close-button" type="button" aria-label="Cerrar detalle">✕</button>
+      </div>
+      <div class="dialog-content">
+        <div class="detail-image-wrap"><img id="detail-image" alt="" referrerpolicy="no-referrer"><span id="detail-image-empty" class="image-empty" hidden>Imagen no disponible</span></div>
+        <div class="detail-info">
+          <p class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> CARTA SELECCIONADA</p>
+          <h2 id="dialog-title"></h2>
+          <div id="detail-meta" class="detail-meta"></div>
+          <section class="ability-block" aria-labelledby="ability-title">
+            <div class="ability-heading"><h3 id="ability-title">Habilidad</h3><span>EN <span aria-hidden="true">↗</span></span></div>
+            <p id="detail-ability"></p>
+          </section>
+          <details class="original-block">
+            <summary><span>Ver texto original</span><span>日本語 <span class="plus">+</span></span></summary>
+            <p id="detail-original"></p>
+          </details>
+          <a id="detail-source" class="source-link" target="_blank" rel="noopener noreferrer">Ver en el catálogo oficial <span aria-hidden="true">↗</span></a>
+          <p class="translation-note">Traducción automática. El texto original es la referencia.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
