@@ -1,0 +1,111 @@
+# Catálogo de cartas de Detective Conan
+
+Script para descargar datos del [catálogo oficial](https://www.takaratomy.co.jp/products/conan-cardgame/cardlist/) y traducirlos del japonés al inglés con DeepL. Requiere Python 3.8 o posterior y conexión a internet.
+
+## Preparar los archivos
+
+Pon un archivo `.txt` por mazo en `Mazos`, por ejemplo `Mazos/Mi mazo.txt`. Escribe un **ID exacto** por línea, respetando los ceros iniciales:
+
+```text
+0903
+```
+
+Añade las cartas que no pertenecen a un mazo en `Cartas sueltas.txt` con el mismo formato. Las líneas vacías y las que comienzan con `#` se ignoran. Guarda los TXT en UTF-8.
+
+## Ejecutar
+
+Instala la dependencia desde PowerShell, en esta carpeta:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+Edita el archivo `.env` junto al script y agrega tu clave:
+
+```text
+DEEPL_API_KEY=tu-clave-de-api
+```
+
+Después ejecuta:
+
+```powershell
+python .\conan_cartas.py
+```
+
+Necesitas una clave de **DeepL API**, no una contraseña de DeepL. Consulta [cómo obtenerla](https://developers.deepl.com/docs/getting-started/quickstart). No compartas el archivo `.env` ni tu clave: `.gitignore` excluye `.env` de Git. Si también tienes definida `DEEPL_API_KEY` como variable de entorno, esta tiene prioridad sobre el archivo. El script busca `.env` junto a sí mismo incluso cuando se usa `--directorio`.
+
+La traducción envía los textos de las cartas a DeepL y puede consumir cuota o generar cargos según tu plan. Por defecto se usa DeepL API Free; para API Pro ejecuta:
+
+```powershell
+python .\conan_cartas.py --deepl-pro
+```
+
+Las claves de API Free terminan en `:fx`: no uses `--deepl-pro` con ellas. Si DeepL devuelve HTTP 403, comprueba que la clave corresponda al plan y que tenga permiso para traducir.
+
+Para descargar sin traducir ni usar una clave:
+
+```powershell
+python .\conan_cartas.py --sin-traduccion
+```
+
+Después puedes ejecutar el comando normal para descargar y traducir. Cada carta encontrada se guarda en `cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan.
+
+## Resultado
+
+`cartas.json` contiene una lista de objetos, uno por ID, aunque aparezca varias veces o en distintos TXT. El campo `mazos` es una lista con los nombres de los archivos de mazo sin `.txt`, por ejemplo `["Mazo A", "Mazo B"]`. Una carta que solo está en `Cartas sueltas.txt` tiene `"mazos": []`. Las repeticiones de un ID dentro del mismo mazo no se registran en el JSON.
+
+Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
+
+Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `category` (características) y `feature` (habilidad), además de los campos `_en` con sus traducciones. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales.
+
+`image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. Son enlaces externos: el script no descarga las imágenes.
+
+Al ejecutar el script se sincronizan los mazos de todas las cartas ya guardadas con los TXT, antes de hacer descargas. El JSON conserva las cartas existentes aunque se eliminen de los TXT, pero sus mazos se actualizan a `[]`; para quitarlas del catálogo, edita el JSON. Si no hay ningún ID en los TXT, el script avisa sin actualizar el archivo. Al actualizar una carta, se conservan sus traducciones anteriores cuando el texto japonés no cambió.
+
+Las traducciones automáticas pueden contener errores, especialmente nombres y terminología del juego. `traducciones.json` guarda una caché local para no volver a consumir cuota por textos ya traducidos. `--sin-traduccion` no usa la caché ni solicita traducciones, pero conserva las traducciones ya presentes en el JSON para textos que no hayan cambiado.
+
+## Convertir el CSV anterior
+
+Para convertir el archivo existente una sola vez, antes de ejecutar el descargador:
+
+```powershell
+python .\convertir_csv_a_json.py
+```
+
+El conversor lee `cartas.csv` y crea `cartas.json` sin modificar el CSV ni sobrescribir un JSON existente. También acepta rutas de origen y destino: `python .\convertir_csv_a_json.py origen.csv destino.json`. Busca los TXT de mazos junto al CSV de origen. Soporta el formato anterior con características separadas; si hay IDs repetidos, conserva la primera fila. El descargador utiliza únicamente el JSON.
+
+Si el CSV no contenía enlaces de imagen, o el JSON se creó antes de incluirlos, actualízalos sin traducir ni usar DeepL:
+
+```powershell
+python .\conan_cartas.py --actualizar-enlaces
+```
+
+Consulta el catálogo para cada ID del JSON y guarda cada actualización inmediatamente. Conserva los demás datos y avisa si no encuentra la carta o su imagen. En caso de error puedes volver a ejecutar el comando.
+
+## Página web para jugar
+
+La carpeta `web` contiene una página estática: filtra por mazo o selecciona **Todas las cartas**, busca por ID o texto y toca una carta para ver su imagen, habilidad en inglés y texto original. La vista de todas incluye tanto las cartas de mazos como las sueltas. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
+
+El descargador actualiza automáticamente `web/cartas.json` cuando guarda el catálogo. Si editas el JSON principal manualmente, copia la versión nueva a la web:
+
+```powershell
+Copy-Item .\cartas.json .\web\cartas.json
+```
+
+Para probarla en el computador, ejecuta desde la carpeta del proyecto:
+
+```powershell
+python -m http.server 8000 --bind 127.0.0.1 --directory web
+```
+
+Abre `http://localhost:8000` en el navegador. No abras el HTML directamente: el navegador puede bloquear la lectura del JSON.
+
+Para verla en un celular conectado a la misma red Wi-Fi, en lugar del comando anterior usa:
+
+```powershell
+python -m http.server 8000 --bind 0.0.0.0 --directory web
+```
+
+Consulta la dirección IPv4 local del computador con `ipconfig` y abre `http://DIRECCION-IP:8000` en el celular. El firewall podría pedir autorización. Usa esta opción solo en una red de confianza: cualquiera en esa red que pueda conectarse podrá ver los archivos de `web`. Detén el servidor con `Ctrl+C`.
+
+También puedes publicar **solo el contenido de `web`** en un alojamiento estático para abrirlo desde cualquier lugar. No publiques `.env` ni la carpeta completa del proyecto. Cada vez que actualices las cartas, vuelve a publicar la carpeta `web`. No hay traducción ni descarga de datos desde la página.
