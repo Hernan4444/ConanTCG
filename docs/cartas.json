@@ -19,7 +19,8 @@
     "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the resolution phase.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/P004-50303034.jpg"
   },
   {
     "card_id": "0119",
@@ -41,7 +42,8 @@
     "feature_en": "[Partner: White] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 character, Stun it, and gain 1 evidence. (If a Stunned character would become Active, put it to Sleep instead.)",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0119-30313139.jpg"
   },
   {
     "card_id": "0120",
@@ -63,7 +65,8 @@
     "feature_en": "[Partner: White] [Swift] (Can perform a deduction or action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0120-30313230.jpg"
   },
   {
     "card_id": "0121",
@@ -85,7 +88,8 @@
     "feature_en": "[During your opponent's turn] [When removed from the field] Choose up to one Sleeping character with a Level of 5 or lower and put it into a Stunned state. (If a Stunned character would become Active, put it to Sleep instead.)",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0121-30313231.jpg"
   },
   {
     "card_id": "0122",
@@ -107,7 +111,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0122-30313232.jpg"
   },
   {
     "card_id": "0123",
@@ -129,7 +134,8 @@
     "feature_en": "[Partner: White] [Charge] (Can take an action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0123-30313233.jpg"
   },
   {
     "card_id": "0124",
@@ -151,7 +157,8 @@
     "feature_en": "[Once per turn] When this character performs a deduction or an action, draw 1 card.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0124-30313234.jpg"
   },
   {
     "card_id": "0125",
@@ -173,7 +180,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0125-30313235.jpg"
   },
   {
     "card_id": "0047",
@@ -195,7 +203,8 @@
     "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [White] card from among them and add it to your hand, then move the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0047-30303437.jpg"
   },
   {
     "card_id": "0126",
@@ -217,7 +226,8 @@
     "feature_en": "[Mislead 1] (Sleep this character to reduce the LP of an opponent's deduction by 1.)",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0126-30313236.jpg"
   },
   {
     "card_id": "0127",
@@ -239,7 +249,8 @@
     "feature_en": "At the end of your turn, you may remove one card from your hand. If you do, make this character active.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0127-30313237.jpg"
   },
   {
     "card_id": "0128",
@@ -261,7 +272,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0128-30313238.jpg"
   },
   {
     "card_id": "0129",
@@ -283,7 +295,8 @@
     "feature_en": "[During your opponent's turn] [When removed from the field] Draw 1 card.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Choose up to one character card and put it to sleep.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0129-30313239.jpg"
   },
   {
     "card_id": "0130",
@@ -305,7 +318,8 @@
     "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 [White] character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 [White] character from your hand whose Level is equal to or lower than the number of cards in your FILE area.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0130-30313330.jpg"
   },
   {
     "card_id": "0131",
@@ -327,7 +341,8 @@
     "feature_en": "[Partner: White] (You may use this ability or effect if your partner meets the conditions.) Choose up to one character with AP of 8,000 or less and remove it from play.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0131-30313331.jpg"
   },
   {
     "card_id": "0132",
@@ -349,7 +364,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0132-30313332.jpg"
   },
   {
     "card_id": "P005",
@@ -371,7 +387,8 @@
     "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the resolution phase.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/P005-50303035.jpg"
   },
   {
     "card_id": "0133",
@@ -393,7 +410,8 @@
     "feature_en": "[Partner: Red] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 Character with AP of 8,000 or less and remove it.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0133-30313333.jpg"
   },
   {
     "card_id": "0134",
@@ -415,7 +433,8 @@
     "feature_en": "[Partner: Red] [Swift] (Can perform a deduction or action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0134-30313334.jpg"
   },
   {
     "card_id": "0135",
@@ -437,7 +456,8 @@
     "feature_en": "[Bullet] (This character's action cannot be guarded.)",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0135-30313335.jpg"
   },
   {
     "card_id": "0136",
@@ -459,7 +479,8 @@
     "feature_en": "When a character on your side of the field performs the [Case] action, this character gains [Charge] (Can take an action on the turn it enters the field.) until the end of the turn.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0136-30313336.jpg"
   },
   {
     "card_id": "0137",
@@ -481,7 +502,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0137-30313337.jpg"
   },
   {
     "card_id": "0138",
@@ -503,7 +525,8 @@
     "feature_en": "[Mislead 1]\n(Sleep this character to reduce the LP of an opponent's deduction by 1.)\n\n[Once per turn]\nWhen you obtain evidence through an [Case]\naction performed by a character at your crime scene, you may remove one card from your hand. If you do so, you gain one piece of evidence.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0138-30313338.jpg"
   },
   {
     "card_id": "0139",
@@ -525,7 +548,8 @@
     "feature_en": "[Mislead 1] (Sleep this character to reduce the LP of an opponent's deduction by 1.)",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0139-30313339.jpg"
   },
   {
     "card_id": "0140",
@@ -547,7 +571,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0140-30313430.jpg"
   },
   {
     "card_id": "0141",
@@ -569,7 +594,8 @@
     "feature_en": "[During your opponent's turn] [When removed from the field] Your opponent removes 1 card from their hand.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Choose up to one character card and put it to sleep.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0141-30313431.jpg"
   },
   {
     "card_id": "0062",
@@ -591,7 +617,8 @@
     "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. From among them, reveal up to 1 [Red] card and add it to your hand, then return the rest to the bottom of your deck in any order. If you add a card to your hand, remove 1 card from your hand.",
     "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0062-30303632.jpg"
   },
   {
     "card_id": "0142",
@@ -613,7 +640,8 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0142-30313432.jpg"
   },
   {
     "card_id": "0143",
@@ -635,7 +663,8 @@
     "feature_en": "[Partner: Red] [Charge] (Can take an action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0143-30313433.jpg"
   },
   {
     "card_id": "0144",
@@ -657,7 +686,8 @@
     "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 [Red] character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 [Red] character from your hand whose Level is equal to or lower than the number of cards in your FILE area.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0144-30313434.jpg"
   },
   {
     "card_id": "0145",
@@ -679,7 +709,8 @@
     "feature_en": "[Partner: Red] (You may use this ability or effect if your partner meets the conditions.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0145-30313435.jpg"
   },
   {
     "card_id": "0146",
@@ -701,6 +732,7 @@
     "feature_en": "",
     "hirameki_en": "",
     "cut_in_en": "",
-    "henso_en": ""
+    "henso_en": "",
+    "local_image_url": "imagenes/0146-30313436.jpg"
   }
 ]

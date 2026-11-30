@@ -30,6 +30,16 @@ function safeUrl(value) {
   }
 }
 
+function safeLocalUrl(value) {
+  if (!value) return "";
+  try {
+    const url = new URL(value, document.baseURI);
+    return url.origin === location.origin && (url.protocol === "https:" || url.protocol === "http:") ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
 function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -37,16 +47,22 @@ function element(tag, className, text) {
   return node;
 }
 
-function showImage(image, placeholder, url, label) {
-  const safe = safeUrl(url);
-  image.hidden = !safe;
-  placeholder.hidden = Boolean(safe);
+function showImage(image, placeholder, card, label) {
+  const local = safeLocalUrl(card.local_image_url);
+  const original = safeUrl(card.image_url);
+  const initial = local || original;
+  image.hidden = !initial;
+  placeholder.hidden = Boolean(initial);
   image.alt = label;
   image.onerror = () => {
+    if (original && image.src !== original) {
+      image.src = original;
+      return;
+    }
     image.hidden = true;
     placeholder.hidden = false;
   };
-  if (safe) image.src = safe;
+  if (initial) image.src = initial;
   else image.removeAttribute("src");
 }
 
@@ -72,7 +88,7 @@ function renderFilters() {
 
 function openCard(card) {
   document.querySelector("#dialog-title").textContent = card.card_id;
-  showImage(detailImage, detailImageEmpty, card.image_url, `Carta ${card.card_id}`);
+  showImage(detailImage, detailImageEmpty, card, `Carta ${card.card_id}`);
   const meta = document.querySelector("#detail-meta");
   meta.replaceChildren();
   for (const value of [card.type_en || card.type, card.color_en || card.color, card.category_en || card.category]) {
@@ -98,7 +114,7 @@ function cardTile(card) {
   image.loading = "lazy";
   image.referrerPolicy = "no-referrer";
   const placeholder = element("span", "image-empty", "Imagen no disponible");
-  showImage(image, placeholder, card.image_url, "");
+  showImage(image, placeholder, card, "");
   art.append(image, placeholder, element("span", "card-index", card.card_id), element("span", "card-arrow", "↗"));
   const info = element("div", "card-info");
   const top = element("div", "card-info-top");
@@ -140,7 +156,7 @@ function renderCards() {
 function validateCards(data) {
   const fields = ["card_id", "type", "type_en", "color", "color_en", "category",
     "category_en", "feature", "feature_en", "image_url", "source_url"];
-  const optionalFields = abilityFields.slice(1).flatMap(field => [field, `${field}_en`]);
+  const optionalFields = ["local_image_url", ...abilityFields.slice(1).flatMap(field => [field, `${field}_en`])];
   if (!Array.isArray(data) || data.some(card => !card || typeof card !== "object"
       || fields.some(field => typeof card[field] !== "string")
       || optionalFields.some(field => field in card && typeof card[field] !== "string")

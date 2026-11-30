@@ -58,7 +58,7 @@ Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos
 
 Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir las habilidades adicionales a un catálogo anterior, vuelve a ejecutar el script normalmente; los textos nuevos se traducen con DeepL y pueden consumir cuota.
 
-`image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. Son enlaces externos: el script no descarga las imágenes.
+`image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. `local_image_url` es la ruta de la copia local cuando se ha descargado. El script de cartas no descarga imágenes.
 
 Al ejecutar el script se sincronizan los mazos de todas las cartas ya guardadas con los TXT, antes de hacer descargas. El JSON conserva las cartas existentes aunque se eliminen de los TXT, pero sus mazos se actualizan a `[]`; para quitarlas del catálogo, edita el JSON. Si no hay ningún ID en los TXT, el script avisa sin actualizar el archivo. Al actualizar una carta, se conservan sus traducciones anteriores cuando el texto japonés no cambió.
 
@@ -90,9 +90,21 @@ python .\conan_cartas.py --actualizar-enlaces
 
 Consulta el catálogo para cada ID del JSON y guarda cada actualización inmediatamente. Conserva los demás datos y avisa si no encuentra la carta o su imagen. En caso de error puedes volver a ejecutar el comando.
 
+### Descargar imágenes
+
+Después de descargar las cartas, ejecuta:
+
+```powershell
+python .\descargar_imagenes.py
+```
+
+Descarga las imágenes JPG desde `image_url` a `docs/imagenes` y añade `local_image_url` a cada carta. Cada imagen y su ruta se guardan antes de continuar con la siguiente; si alguna falla, informa el error, continúa con las demás y devuelve un código de error. Al repetir el comando reutiliza los JPG ya guardados y vuelve a intentar los faltantes o incompletos. No necesita DeepL. Con `--directorio` utiliza la carpeta `docs` de la ruta indicada.
+
+Si cambia el enlace oficial al actualizar una carta, se descarta su ruta local anterior; ejecuta de nuevo el descargador para obtener la nueva imagen. Para forzar una descarga cuando el enlace no haya cambiado, elimina el JPG correspondiente y ejecuta el comando otra vez. Publica también `docs/imagenes` junto con el catálogo.
+
 ## Página web para jugar
 
-La carpeta `docs` contiene una página estática. Al abrirla no se muestran cartas ni se descargan imágenes: selecciona un mazo o **Cartas sueltas**, busca por ID y toca una carta para ver su imagen, habilidad en inglés y texto original. **Cartas sueltas** incluye todas las cartas, también las de los mazos. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
+La carpeta `docs` contiene una página estática. Al abrirla no se muestran cartas ni se descargan imágenes: selecciona un mazo o **Cartas sueltas**, busca por ID y toca una carta para ver su imagen, habilidad en inglés y texto original. **Cartas sueltas** incluye todas las cartas, también las de los mazos. La página intenta cargar primero las imágenes locales; si faltan o fallan, utiliza el enlace al sitio oficial, que necesita conexión.
 
 El descargador usa directamente `docs/cartas.json`; no hace falta copiarlo. Si quedan JSON de versiones anteriores en la carpeta principal o en `web`, compara su contenido con los de `docs` y muévelos o elimina los duplicados antes de ejecutar el script.
 

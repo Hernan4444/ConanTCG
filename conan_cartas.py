@@ -29,7 +29,7 @@ TRANSLATED_FIELDS = ("type", "color", "category") + ABILITY_FIELDS
 CARD_FIELDS = ("card_id", "type", "type_en", "color", "color_en",
                "category", "category_en", "feature", "feature_en")
 EXTRA_CARD_FIELDS = tuple(field + suffix for field in EXTRA_ABILITY_FIELDS for suffix in ("", "_en"))
-LINK_FIELDS = ("source_url", "image_url")
+LINK_FIELDS = ("source_url", "image_url", "local_image_url")
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 
@@ -294,6 +294,8 @@ def card_row(card, cache, previous=None, decks=None):
         "category": ", ".join(card.get(f"category{i}") or "" for i in range(1, 4) if card.get(f"category{i}")),
         "feature": card.get("feature") or "",
     }
+    if previous and "local_image_url" in previous:
+        row["local_image_url"] = previous["local_image_url"] if row["image_url"] == previous["image_url"] else ""
     for field in EXTRA_ABILITY_FIELDS:
         row[field] = card.get(field) or ""
     for field in TRANSLATED_FIELDS:
@@ -336,6 +338,8 @@ def update_links(output):
                 missing.append(card_id)
             row["source_url"] = source_url(card_id)
             if url:
+                if row["image_url"] != url and "local_image_url" in row:
+                    row["local_image_url"] = ""
                 row["image_url"] = url
             write_cards(output, cards)
         time.sleep(0.3)
