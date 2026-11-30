@@ -12,6 +12,8 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urljoin
 from urllib.request import Request, urlopen
+from xml.etree import ElementTree
+from xml.sax.saxutils import escape
 
 from dotenv import dotenv_values
 
@@ -128,23 +130,85 @@ def save_cache(path, cache):
     temporary.replace(path)
 
 
-def translate_texts(texts, key, pro, cache, cache_path):
-    missing = list(dict.fromkeys(text for text in texts if text not in cache))
+def load_terms(path):
+    terms = load_cache(path)
+    if not path.is_file() or not terms or any(not key.strip() or not value.strip() for key, value in terms.items()):
+        raise ValueError(f"Diccionario de terminos vacio o invalido: {path}")
+    return terms
+
+
+def prepare_translation(text, terms):
+    pattern = re.compile("|".join(re.escape(term) for term in sorted(terms, key=len, reverse=True)))
+    pieces = []
+    replacements = []
+    remaining = []
+    position = 0
+    for match in pattern.finditer(text):
+        part = text[position:match.start()]
+        remaining.append(part)
+        pieces.append(escape(part))
+        value = terms[match.group()]
+        pieces.append(f'<x id="{len(replacements)}">{escape(value)}</x>')
+        replacements.append(value)
+        position = match.end()
+    remaining.append(text[position:])
+    pieces.append(escape(text[position:]))
+    return "<text>" + "".join(pieces) + "</text>", replacements, "".join(remaining)
+
+
+def finish_translation(text, replacements):
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError as exc:
+        raise ValueError("DeepL devolvio XML de traduccion invalido") from exc
+    if root.tag != "text" or root.attrib:
+        raise ValueError("DeepL modifico la estructura de la traduccion")
+    seen = set()
+    result = root.text or ""
+    for child in root:
+        marker = child.get("id")
+        if (child.tag != "x" or set(child.attrib) != {"id"} or marker is None
+                or not marker.isascii() or not marker.isdigit()
+                or str(int(marker)) != marker or int(marker) >= len(replacements)
+                or marker in seen or len(child) or child.text != replacements[int(marker)]):
+            raise ValueError("DeepL modifico o perdio un termino protegido")
+        seen.add(marker)
+        result += child.text + (child.tail or "")
+    if len(seen) != len(replacements):
+        raise ValueError("DeepL modifico o perdio un termino protegido")
+    return re.sub(r"(?:(?<=[\]\)])(?=[A-Za-z0-9\[(])|(?<=[A-Za-z0-9])(?=\())", " ", result)
+
+
+def translate_texts(texts, key, pro, cache, cache_path, terms, force=False):
+    missing = list(dict.fromkeys(text for text in texts if force or text not in cache))
     endpoint = "https://api.deepl.com/v2/translate" if pro else "https://api-free.deepl.com/v2/translate"
     while missing:
         batch = []
+        prepared = []
         while missing and len(batch) < 50:
-            candidate = batch + [missing[0]]
+            original = missing[0]
+            markup, replacements, remaining = prepare_translation(original, terms)
+            if not JAPANESE.search(remaining):
+                cache[original] = finish_translation(markup, replacements)
+                save_cache(cache_path, cache)
+                missing.pop(0)
+                continue
+            candidate = prepared + [markup]
             payload = json.dumps({
                 "text": candidate, "source_lang": "JA", "target_lang": "EN",
+                "tag_handling": "xml", "ignore_tags": ["x"],
             }, ensure_ascii=False).encode("utf-8")
             if len(payload) > 100_000:
                 if not batch:
                     raise ValueError("Un texto de carta supera el limite de la solicitud a DeepL")
                 break
             batch.append(missing.pop(0))
+            prepared.append(markup)
+        if not batch:
+            continue
         payload = json.dumps({
-            "text": batch, "source_lang": "JA", "target_lang": "EN",
+            "text": prepared, "source_lang": "JA", "target_lang": "EN",
+            "tag_handling": "xml", "ignore_tags": ["x"],
         }, ensure_ascii=False).encode("utf-8")
         result = json.loads(request_bytes(endpoint, data=payload, headers={
             "Authorization": f"DeepL-Auth-Key {key}",
@@ -156,8 +220,29 @@ def translate_texts(texts, key, pro, cache, cache_path):
         translated = [item["text"] for item in translations]
         if not all(isinstance(item, str) and item for item in translated):
             raise ValueError("DeepL devolvio una traduccion vacia o invalida")
+        translated = [finish_translation(value, prepare_translation(original, terms)[1])
+                      for original, value in zip(batch, translated)]
+        if not all(value.strip() for value in translated):
+            raise ValueError("DeepL devolvio una traduccion vacia o invalida")
         cache.update(zip(batch, translated))
         save_cache(cache_path, cache)
+
+
+def update_translations(cards, output, cache, cache_path, terms, key, pro):
+    texts = dict.fromkeys(cache)
+    for card in cards.values():
+        for field in TRANSLATED_FIELDS:
+            value = card.get(field, "")
+            if JAPANESE.search(value):
+                texts[value] = None
+    for index, text in enumerate(texts, 1):
+        print(f"Actualizando traduccion {index}/{len(texts)}...", flush=True)
+        translate_texts([text], key, pro, cache, cache_path, terms, force=True)
+        for card in cards.values():
+            for field in TRANSLATED_FIELDS:
+                if card.get(field) == text:
+                    card[f"{field}_en"] = cache[text]
+        write_cards(output, cards)
 
 
 def load_cards(path):
@@ -260,9 +345,11 @@ def update_links(output):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sin-traduccion", action="store_true", help="Descargar solo los datos japoneses")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--sin-traduccion", action="store_true", help="Descargar solo los datos japoneses")
     parser.add_argument("--deepl-pro", action="store_true", help="Usar el endpoint de DeepL API Pro")
-    parser.add_argument("--actualizar-enlaces", action="store_true", help="Actualizar enlaces del JSON sin traducir")
+    mode.add_argument("--actualizar-enlaces", action="store_true", help="Actualizar enlaces del JSON sin traducir")
+    mode.add_argument("--actualizar-traducciones", action="store_true", help="Volver a traducir la cache y las cartas guardadas")
     parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene Mazos y Cartas sueltas.txt")
     args = parser.parse_args(argv)
     root = args.directorio.resolve()
@@ -275,8 +362,8 @@ def main(argv=None):
                     raise ValueError(f"Se encontro {old_path}; mueve o compara el archivo con {root / 'docs' / name} antes de continuar")
         if args.actualizar_enlaces:
             return update_links(output)
-        ids = read_inputs(root)
-        if not ids:
+        ids = read_inputs(root) if not args.actualizar_traducciones else {}
+        if not ids and not args.actualizar_traducciones:
             raise ValueError("No hay IDs en Mazos/*.txt ni en Cartas sueltas.txt")
         key = ""
         if not args.sin_traduccion:
@@ -289,7 +376,14 @@ def main(argv=None):
             if args.deepl_pro and key.endswith(":fx"):
                 raise ValueError("La clave es de DeepL API Free; ejecuta el script sin --deepl-pro")
         cache = load_cache(cache_path) if not args.sin_traduccion else {}
+        terms = load_terms(ROOT / "terminos.json") if not args.sin_traduccion else {}
         cards = load_cards(output)
+        if args.actualizar_traducciones:
+            if not cards:
+                raise ValueError(f"No hay cartas en {output}")
+            update_translations(cards, output, cache, cache_path, terms, key, args.deepl_pro)
+            print(f"Traducciones guardadas en {output}")
+            return 0
         if cards:
             sync_decks(cards, ids)
             write_cards(output, cards)
@@ -312,7 +406,7 @@ def main(argv=None):
                     texts = [cards[card_id][field] for field in TRANSLATED_FIELDS
                              if JAPANESE.search(cards[card_id][field])]
                     try:
-                        translate_texts(texts, key, args.deepl_pro, cache, cache_path)
+                        translate_texts(texts, key, args.deepl_pro, cache, cache_path, terms)
                     finally:
                         cards[card_id] = card_row(card, cache, previous, ids[card_id])
                         write_cards(output, cards)

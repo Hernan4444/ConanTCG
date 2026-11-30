@@ -16,7 +16,7 @@
     "type_en": "Partner",
     "color_en": "White",
     "category_en": "",
-    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the Solution Phase.",
+    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the resolution phase.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -38,7 +38,7 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "Master Thief",
-    "feature_en": "[Partner: White] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 Character, Stun it, and gain 1 Evidence. (If you activate a Stunned Character, put it to Sleep instead.)",
+    "feature_en": "[Partner: White] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 character, Stun it, and gain 1 evidence. (If a Stunned character would become Active, put it to Sleep instead.)",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -60,7 +60,7 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "Master Thief",
-    "feature_en": "[Partner White] 〚Swift〛 (Can perform a deduction or action immediately upon appearing)",
+    "feature_en": "[Partner: White] [Swift] (Can perform a deduction or action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -82,8 +82,8 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "Master Thief",
-    "feature_en": "[During the opponent's turn] [When removed from the field] Choose up to one Sleeping character of Level 5 or lower and put it into Stun. (If you activate a character in Stun, put it into Sleep instead.)",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "feature_en": "[During your opponent's turn] [When removed from the field] Choose up to one Sleeping character with a Level of 5 or lower and put it into a Stunned state. (If a Stunned character would become Active, put it to Sleep instead.)",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -106,7 +106,7 @@
     "category_en": "High school student",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-in] AP +2000 (Remove from your hand during a contact to use)",
+    "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -126,7 +126,7 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "Police, Metropolitan Police Department",
-    "feature_en": "[Partner White] 〚Charge〛 (Can take an action immediately on the turn it appears)",
+    "feature_en": "[Partner: White] [Charge] (Can take an action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -148,7 +148,7 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "Detective, High School Student",
-    "feature_en": "[Turn 1] When this character performs a deduction or an action, draw 1 card.",
+    "feature_en": "[Once per turn] When this character performs a deduction or an action, draw 1 card.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -172,7 +172,7 @@
     "category_en": "Detective, High School Student",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-in] AP +2000 (Remove from your hand during a contact to use)",
+    "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -192,8 +192,8 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "High School Student, Suzuki Conglomerate",
-    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [White] card from among them and add it to your hand, then return the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [White] card from among them and add it to your hand, then move the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -214,9 +214,9 @@
     "type_en": "Character",
     "color_en": "White",
     "category_en": "High School Student, Suzuki Conglomerate",
-    "feature_en": "〚Mislead 1〛 (When your opponent makes a deduction, put them to sleep to reduce their LP by 1)",
+    "feature_en": "[Mislead 1] (Sleep this character to reduce the LP of an opponent's deduction by 1.)",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-In] AP +1000 (Remove from your hand during Contact to use)",
+    "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -237,7 +237,7 @@
     "color_en": "White",
     "category_en": "High school student, karateka",
     "feature_en": "At the end of your turn, you may remove one card from your hand. If you do, make this character active.",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -260,7 +260,7 @@
     "category_en": "Suzuki Conglomerate",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-In] AP +1000 (Remove from your hand during Contact to use)",
+    "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -281,7 +281,7 @@
     "color_en": "White",
     "category_en": "Suzuki Conglomerate",
     "feature_en": "[During your opponent's turn] [When removed from the field] Draw 1 card.",
-    "hirameki_en": "[Flash of Insight] (Triggers when removed from the field) Choose up to one character card and put it to sleep.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Choose up to one character card and put it to sleep.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -302,7 +302,7 @@
     "type_en": "Events",
     "color_en": "White",
     "category_en": "",
-    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 【White】 character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 【White】 character from your hand whose level is equal to or lower than the number of cards in your FILE area.",
+    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 [White] character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 [White] character from your hand whose Level is equal to or lower than the number of cards in your FILE area.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -324,7 +324,7 @@
     "type_en": "Events",
     "color_en": "White",
     "category_en": "",
-    "feature_en": "[Partner White] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
+    "feature_en": "[Partner: White] (You may use this ability or effect if your partner meets the conditions.) Choose up to one character with AP of 8,000 or less and remove it from play.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -368,7 +368,7 @@
     "type_en": "Partner",
     "color_en": "Red",
     "category_en": "",
-    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the Solution Phase.",
+    "feature_en": "[Solution Phase] [Case Solved] [Sleep]: If you have as many pieces of evidence as the case level, you win the game.\n[Assist] [Sleep]: Move to the FILE area. If there are 7 or more cards in your FILE area, advance the case to the resolution phase.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -390,7 +390,7 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI, the Akai Family",
-    "feature_en": "[Partner Red] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 character with AP of 8,000 or less and remove it.",
+    "feature_en": "[Partner: Red] [When this card enters the field] You may remove 1 card from your hand. If you do, choose up to 1 Character with AP of 8,000 or less and remove it.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -412,7 +412,7 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI, the Akai Family",
-    "feature_en": "[Partner Red] 〚Swift〛 (Can deduce or take an action immediately upon appearing)",
+    "feature_en": "[Partner: Red] [Swift] (Can perform a deduction or action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -434,8 +434,8 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI, the Akai Family",
-    "feature_en": "〚Bullet〛 (You cannot block this character's attack)",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "feature_en": "[Bullet] (This character's action cannot be guarded.)",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -456,8 +456,8 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "Detective, High School Student, The Akai Family",
-    "feature_en": "When a character on your side of the board performs the [Incident] action, that character gains “Charge” (allowing it to take an action immediately upon entering the game) until the end of the turn.",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "feature_en": "When a character on your side of the field performs the [Case] action, this character gains [Charge] (Can take an action on the turn it enters the field.) until the end of the turn.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -480,7 +480,7 @@
     "category_en": "Professional Go Player, the Akai Family",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-in] AP +2000 (Remove from your hand during a contact to use)",
+    "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -500,7 +500,7 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "The Akai Family",
-    "feature_en": "〚Mislead 1〛 (When an opponent uses \"Sleep\" in response to your deduction, their LP is reduced by 1)\n[Turn 1] When you obtain evidence through the [Incident] action of a character at your crime scene, you may remove one card from your hand. If you do so, you gain one piece of evidence.",
+    "feature_en": "[Mislead 1]\n(Sleep this character to reduce the LP of an opponent's deduction by 1.)\n\n[Once per turn]\nWhen you obtain evidence through an [Case]\naction performed by a character at your crime scene, you may remove one card from your hand. If you do so, you gain one piece of evidence.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -522,9 +522,9 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "Detective, High School Student, The Akai Family",
-    "feature_en": "〚Mislead 1〛 (When your opponent makes a deduction, put them to sleep to reduce their LP by 1)",
+    "feature_en": "[Mislead 1] (Sleep this character to reduce the LP of an opponent's deduction by 1.)",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-In] AP +1000 (Remove from your hand during Contact to use)",
+    "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -546,7 +546,7 @@
     "category_en": "CIA",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-in] AP +2000 (Remove from your hand during a contact to use)",
+    "cut_in_en": "[Cut-in] AP＋2000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -566,8 +566,8 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI",
-    "feature_en": "[During the opponent's turn] [When removed from the field] The opponent removes 1 card from their hand.",
-    "hirameki_en": "[Flash of Insight] (Triggers when removed from the field) Choose up to one character card and put it to sleep.",
+    "feature_en": "[During your opponent's turn] [When removed from the field] Your opponent removes 1 card from their hand.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Choose up to one character card and put it to sleep.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -588,8 +588,8 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI",
-    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [Red] card from among them and add it to your hand, then move the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
-    "hirameki_en": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+    "feature_en": "[When this card enters the field] Look at the top 4 cards of your deck. From among them, reveal up to 1 [Red] card and add it to your hand, then return the rest to the bottom of your deck in any order. If you add a card to your hand, remove 1 card from your hand.",
+    "hirameki_en": "[Inspiration] (Triggers when removed from evidence.) Draw 1 card.",
     "cut_in_en": "",
     "henso_en": ""
   },
@@ -612,7 +612,7 @@
     "category_en": "FBI",
     "feature_en": "",
     "hirameki_en": "",
-    "cut_in_en": "[Cut-In] AP +1000 (Remove from your hand during Contact to use)",
+    "cut_in_en": "[Cut-in] AP＋1000 (Remove from your hand during a contact to use.)",
     "henso_en": ""
   },
   {
@@ -632,7 +632,7 @@
     "type_en": "Character",
     "color_en": "Red",
     "category_en": "FBI",
-    "feature_en": "[Partner Red] 〚Charge〛 (Can take an action immediately upon appearing)",
+    "feature_en": "[Partner: Red] [Charge] (Can take an action on the turn it enters the field.)",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -654,7 +654,7 @@
     "type_en": "Events",
     "color_en": "Red",
     "category_en": "",
-    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 【Red】 character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 【Red】 character from your hand whose level is equal to or lower than the number of cards in your FILE area.",
+    "feature_en": "Look at the top 3 cards of your deck. Reveal up to 1 [Red] character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 [Red] character from your hand whose Level is equal to or lower than the number of cards in your FILE area.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""
@@ -676,7 +676,7 @@
     "type_en": "Events",
     "color_en": "Red",
     "category_en": "",
-    "feature_en": "[Partner Red] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
+    "feature_en": "[Partner: Red] (You may use this ability or effect if your partner meets the conditions.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
     "hirameki_en": "",
     "cut_in_en": "",
     "henso_en": ""

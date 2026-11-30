@@ -64,6 +64,24 @@ Al ejecutar el script se sincronizan los mazos de todas las cartas ya guardadas 
 
 Las traducciones automáticas pueden contener errores, especialmente nombres y terminología del juego. `docs/traducciones.json` guarda una caché para no volver a consumir cuota por textos ya traducidos. `--sin-traduccion` no usa la caché ni solicita traducciones, pero conserva las traducciones ya presentes en el JSON para textos que no hayan cambiado.
 
+### Términos y traducciones reutilizables
+
+`terminos.json`, junto al script y fuera de `docs`, contiene un diccionario editable de expresiones japonesas exactas y sus traducciones al inglés, incluidos sus corchetes o paréntesis. Por ejemplo:
+
+```json
+"【ヒラメキ】": "[Inspiration]"
+```
+
+Al traducir un texto nuevo, el script reconoce las expresiones del diccionario, da prioridad a la coincidencia más larga y protege su traducción mientras DeepL traduce el resto en contexto. Las expresiones no reconocidas también se envían a DeepL. Si todo el texto japonés está en el diccionario, no se hace ninguna solicitud. Después se guarda la traducción completa en `docs/traducciones.json` y en la carta; la página no necesita el diccionario. Las solicitudes a DeepL pueden consumir cuota, incluso cuando incluyen términos protegidos.
+
+Editar `terminos.json` no modifica automáticamente las traducciones completas ya guardadas. Para volver a traducir todas las entradas de la caché y las cartas guardadas con el diccionario actual:
+
+```powershell
+python .\conan_cartas.py --actualizar-traducciones
+```
+
+Este comando puede consumir cuota y **reemplaza las traducciones existentes**, incluidas correcciones manuales. Guarda cada texto y actualiza las cartas correspondientes progresivamente. Si se interrumpe, puedes volver a ejecutarlo, aunque volverá a procesar también los textos ya actualizados. Con `--directorio` se usa el catálogo de esa carpeta, pero el diccionario sigue siendo el que está junto al script.
+
 Si el JSON se creó antes de incluir enlaces de imagen, actualízalos sin traducir ni usar DeepL:
 
 ```powershell
