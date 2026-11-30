@@ -21,9 +21,12 @@ SITE = "https://www.takaratomy.co.jp/products/conan-cardgame/"
 SEARCH_URL = urljoin(SITE, "cardlist/")
 CARDS_URL = urljoin(SITE, "cardlist/cards")
 IMAGE_URL = urljoin(SITE, "storage/card/")
-TRANSLATED_FIELDS = ("type", "color", "category", "feature")
+ABILITY_FIELDS = ("feature", "hirameki", "cut_in", "henso")
+EXTRA_ABILITY_FIELDS = ABILITY_FIELDS[1:]
+TRANSLATED_FIELDS = ("type", "color", "category") + ABILITY_FIELDS
 CARD_FIELDS = ("card_id", "type", "type_en", "color", "color_en",
                "category", "category_en", "feature", "feature_en")
+EXTRA_CARD_FIELDS = tuple(field + suffix for field in EXTRA_ABILITY_FIELDS for suffix in ("", "_en"))
 LINK_FIELDS = ("source_url", "image_url")
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
@@ -167,8 +170,9 @@ def load_cards(path):
     for row in data:
         if (not isinstance(row, dict)
                 or not set(CARD_FIELDS) <= set(row)
-                or not set(row) <= set(CARD_FIELDS) | set(LINK_FIELDS) | {"mazos"}
+                or not set(row) <= set(CARD_FIELDS) | set(EXTRA_CARD_FIELDS) | set(LINK_FIELDS) | {"mazos"}
                 or not all(isinstance(row[field], str) for field in CARD_FIELDS)
+                or not all(isinstance(row.get(field, ""), str) for field in EXTRA_CARD_FIELDS)
                 or not all(isinstance(row.get(field, ""), str) for field in LINK_FIELDS)
                 or not ID_PATTERN.fullmatch(row["card_id"])
                 or not isinstance(row.get("mazos", []), list)
@@ -205,11 +209,13 @@ def card_row(card, cache, previous=None, decks=None):
         "category": ", ".join(card.get(f"category{i}") or "" for i in range(1, 4) if card.get(f"category{i}")),
         "feature": card.get("feature") or "",
     }
+    for field in EXTRA_ABILITY_FIELDS:
+        row[field] = card.get(field) or ""
     for field in TRANSLATED_FIELDS:
         value = row[field]
         translated = cache.get(value, "" if JAPANESE.search(value) else value)
-        if not translated and previous and previous[field] == value:
-            translated = previous[f"{field}_en"]
+        if not translated and previous and previous.get(field, "") == value:
+            translated = previous.get(f"{field}_en", "")
         row[f"{field}_en"] = translated
     return row
 

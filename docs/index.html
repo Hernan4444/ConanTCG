@@ -14,21 +14,21 @@
     <section class="catalog" aria-label="Catálogo de cartas">
       <div class="controls">
         <div class="search-wrap">
-          <label for="search">BUSCAR UNA CARTA</label>
+          <label for="search">BUSCAR POR ID</label>
           <div class="search-field">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4 4"></path></svg>
-            <input id="search" type="search" placeholder="Busca por ID, habilidad o tipo..." autocomplete="off" disabled>
-            <span class="search-shortcut" aria-hidden="true">ID / TEXTO</span>
+            <input id="search" type="search" placeholder="Ej.: 0119 o P004" autocomplete="off" disabled>
+            <span class="search-shortcut" aria-hidden="true">ID</span>
           </div>
         </div>
         <div class="deck-wrap">
-          <div class="control-label"><span>FILTRAR POR MAZO</span><span class="scroll-hint">DESLIZA <span aria-hidden="true">→</span></span></div>
+          <div class="control-label"><span>SELECCIONAR CARTAS</span><span class="scroll-hint">DESLIZA <span aria-hidden="true">→</span></span></div>
           <div id="deck-filters" class="deck-filters" role="group" aria-label="Filtrar por mazo"></div>
         </div>
       </div>
 
       <div class="results-heading">
-        <h1 id="results-title">Todas las cartas</h1>
+        <h1 id="results-title">Selecciona tus cartas</h1>
         <p id="result-count" class="result-count" aria-live="polite">CARGANDO...</p>
       </div>
       <div id="message" class="message" role="status">Cargando cartas...</div>
@@ -51,7 +51,7 @@
           <h2 id="dialog-title"></h2>
           <div id="detail-meta" class="detail-meta"></div>
           <section class="ability-block" aria-labelledby="ability-title">
-            <div class="ability-heading"><h3 id="ability-title">Habilidad</h3><span>EN <span aria-hidden="true">↗</span></span></div>
+            <div class="ability-heading"><h3 id="ability-title">Habilidades</h3><span>EN <span aria-hidden="true">↗</span></span></div>
             <p id="detail-ability"></p>
           </section>
           <details class="original-block">

@@ -37,5 +37,9 @@
   "【登場時】自分のデッキのカードを上から4枚見る。その中から【赤】のカードを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。カードを手札に加えた場合、手札を1枚リムーブする。": "[When this card enters the field] Look at the top 4 cards of your deck. Reveal up to 1 [Red] card from among them and add it to your hand, then move the rest to the bottom of your deck in any order you choose. If you add a card to your hand, remove 1 card from your hand.",
   "【パートナー赤】〚突撃〛（登場したターンからすぐにアクションできる）": "[Partner Red] 〚Charge〛 (Can take an action immediately upon appearing)",
   "自分のデッキのカードを上から3枚見る。その中から【赤】のキャラを1枚まで公開して手札に加え、残りを好きな順番でデッキの下に移す。手札から自分のFILEエリアの枚数以下のレベルの【赤】のキャラを1枚まで登場させる。": "Look at the top 3 cards of your deck. Reveal up to 1 【Red】 character from among them and add it to your hand, then move the rest to the bottom of your deck in any order you like. Summon up to 1 【Red】 character from your hand whose level is equal to or lower than the number of cards in your FILE area.",
-  "【パートナー赤】（パートナーが条件を満たしている場合、この能力か効果を使える）AP8000以下のキャラを1枚まで選び、リムーブする。": "[Partner Red] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field."
+  "【パートナー赤】（パートナーが条件を満たしている場合、この能力か効果を使える）AP8000以下のキャラを1枚まで選び、リムーブする。": "[Partner Red] (If your Partner meets the conditions, you may use this ability or effect.) Choose up to one character with AP of 8,000 or less and remove it from the field.",
+  "【ヒラメキ】（証拠からリムーブされるときに発動する）カードを1枚引く。": "[Inspiration] (Triggers when this card is removed from the evidence) Draw one card.",
+  "【カットイン】AP＋2000（コンタクト中に手札からリムーブして使う）": "[Cut-in] AP +2000 (Remove from your hand during a contact to use)",
+  "【カットイン】AP＋1000（コンタクト中に手札からリムーブして使う）": "[Cut-In] AP +1000 (Remove from your hand during Contact to use)",
+  "【ヒラメキ】（証拠からリムーブされるときに発動する）キャラを1枚まで選び、スリープさせる。": "[Flash of Insight] (Triggers when removed from the field) Choose up to one character card and put it to sleep."
 }

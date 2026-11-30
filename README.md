@@ -56,7 +56,7 @@ Después puedes ejecutar el comando normal para descargar y traducir. Cada carta
 
 Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
 
-Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `category` (características) y `feature` (habilidad), además de los campos `_en` con sus traducciones. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales.
+Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir las habilidades adicionales a un catálogo anterior, vuelve a ejecutar el script normalmente; los textos nuevos se traducen con DeepL y pueden consumir cuota.
 
 `image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. Son enlaces externos: el script no descarga las imágenes.
 
@@ -74,7 +74,7 @@ Consulta el catálogo para cada ID del JSON y guarda cada actualización inmedia
 
 ## Página web para jugar
 
-La carpeta `docs` contiene una página estática: filtra por mazo o selecciona **Todas las cartas**, busca por ID o texto y toca una carta para ver su imagen, habilidad en inglés y texto original. La vista de todas incluye tanto las cartas de mazos como las sueltas. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
+La carpeta `docs` contiene una página estática. Al abrirla no se muestran cartas ni se descargan imágenes: selecciona un mazo o **Cartas sueltas**, busca por ID y toca una carta para ver su imagen, habilidad en inglés y texto original. **Cartas sueltas** incluye todas las cartas, también las de los mazos. Las imágenes se cargan desde el sitio oficial y necesitan conexión.
 
 El descargador usa directamente `docs/cartas.json`; no hace falta copiarlo. Si quedan JSON de versiones anteriores en la carpeta principal o en `web`, compara su contenido con los de `docs` y muévelos o elimina los duplicados antes de ejecutar el script.
 

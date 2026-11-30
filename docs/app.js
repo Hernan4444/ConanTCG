@@ -10,7 +10,16 @@ const dialog = document.querySelector("#card-dialog");
 const detailImage = document.querySelector("#detail-image");
 const detailImageEmpty = document.querySelector("#detail-image-empty");
 let cards = [];
-let selectedDeck = "";
+let selectedDeck = null;
+const abilityFields = ["feature", "hirameki", "cut_in", "henso"];
+
+function abilityText(card, translated) {
+  const abilities = abilityFields.filter(field => card[field]);
+  if (!abilities.length) return "No hay habilidad registrada.";
+  return abilities.map(field => translated
+    ? card[`${field}_en`] || "Traducción no disponible. Consulta el texto original."
+    : card[field]).join("\n\n");
+}
 
 function safeUrl(value) {
   try {
@@ -44,13 +53,14 @@ function showImage(image, placeholder, url, label) {
 function renderFilters() {
   const decks = [...new Set(cards.flatMap(card => card.mazos))].sort((a, b) => a.localeCompare(b, "es"));
   filters.replaceChildren();
-  for (const [value, label] of [["", "Todas las cartas"], ...decks.map(deck => [deck, deck])]) {
+  for (const [value, label] of [["", "Cartas sueltas"], ...decks.map(deck => [deck, deck])]) {
     const button = element("button", "deck-button", label);
     button.type = "button";
     button.dataset.deck = value;
     button.setAttribute("aria-pressed", String(selectedDeck === value));
     button.addEventListener("click", () => {
       selectedDeck = value;
+      search.disabled = false;
       for (const filter of filters.querySelectorAll("button")) {
         filter.setAttribute("aria-pressed", String(filter.dataset.deck === selectedDeck));
       }
@@ -68,10 +78,8 @@ function openCard(card) {
   for (const value of [card.type_en || card.type, card.color_en || card.color, card.category_en || card.category]) {
     if (value) meta.append(element("span", "meta-pill", value));
   }
-  document.querySelector("#detail-ability").textContent = card.feature_en || (card.feature
-    ? "Traducción no disponible. Consulta el texto original."
-    : "Esta carta no tiene habilidad registrada.");
-  document.querySelector("#detail-original").textContent = card.feature || "No hay habilidad registrada.";
+  document.querySelector("#detail-ability").textContent = abilityText(card, true);
+  document.querySelector("#detail-original").textContent = abilityText(card, false);
   document.querySelector(".original-block").open = false;
   const source = document.querySelector("#detail-source");
   const sourceUrl = safeUrl(card.source_url);
@@ -95,9 +103,7 @@ function cardTile(card) {
   const info = element("div", "card-info");
   const top = element("div", "card-info-top");
   top.append(element("span", "card-id", card.card_id), element("span", "type-badge", card.type_en || card.type || "CARTA"));
-  const summary = element("p", "card-description", card.feature_en || (card.feature
-    ? "Traducción no disponible"
-    : "Sin habilidad registrada"));
+  const summary = element("p", "card-description", abilityText(card, true));
   const bottom = element("div", "card-bottom");
   bottom.append(element("span", "", card.color_en || card.color || "SIN COLOR"), element("span", "", "VER CARTA ↗"));
   info.append(top, summary, bottom);
@@ -107,27 +113,37 @@ function cardTile(card) {
 }
 
 function renderCards() {
+  if (selectedDeck === null) {
+    resultsTitle.textContent = "Selecciona tus cartas";
+    count.textContent = "";
+    grid.replaceChildren();
+    message.hidden = false;
+    message.textContent = cards.length
+      ? "Elige un mazo o Cartas sueltas para ver las cartas."
+      : "Todavía no hay cartas en el catálogo.";
+    return;
+  }
   const query = search.value.trim().toLocaleLowerCase();
   const visible = cards.filter(card => {
     if (selectedDeck && !card.mazos.includes(selectedDeck)) return false;
-    return [card.card_id, card.type, card.type_en, card.color, card.color_en,
-      card.category, card.category_en, card.feature, card.feature_en]
-      .some(value => value.toLocaleLowerCase().includes(query));
+    return card.card_id.toLocaleLowerCase().includes(query);
   });
-  resultsTitle.textContent = selectedDeck || "Todas las cartas";
+  resultsTitle.textContent = selectedDeck || "Cartas sueltas";
   count.textContent = `${visible.length} ${visible.length === 1 ? "CARTA" : "CARTAS"}`;
   grid.replaceChildren(...visible.map(cardTile));
   message.hidden = visible.length > 0;
   if (!visible.length) message.textContent = cards.length
-    ? "No encontramos cartas. Prueba otro ID, texto o mazo."
+    ? "No encontramos cartas. Prueba otro ID o mazo."
     : "Todavía no hay cartas en el catálogo.";
 }
 
 function validateCards(data) {
   const fields = ["card_id", "type", "type_en", "color", "color_en", "category",
     "category_en", "feature", "feature_en", "image_url", "source_url"];
+  const optionalFields = abilityFields.slice(1).flatMap(field => [field, `${field}_en`]);
   if (!Array.isArray(data) || data.some(card => !card || typeof card !== "object"
       || fields.some(field => typeof card[field] !== "string")
+      || optionalFields.some(field => field in card && typeof card[field] !== "string")
       || !Array.isArray(card.mazos) || card.mazos.some(deck => typeof deck !== "string"))) {
     throw new Error("El formato de cartas.json no es válido.");
   }
@@ -151,7 +167,6 @@ async function loadCards() {
     const response = await fetch("cartas.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     cards = validateCards(await response.json());
-    search.disabled = false;
     renderFilters();
     renderCards();
   } catch (error) {
