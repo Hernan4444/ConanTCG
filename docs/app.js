@@ -15,9 +15,9 @@ const abilityFields = ["feature", "hirameki", "cut_in", "henso"];
 
 function abilityText(card, translated) {
   const abilities = abilityFields.filter(field => card[field]);
-  if (!abilities.length) return "No hay habilidad registrada.";
+  if (!abilities.length) return "No ability recorded.";
   return abilities.map(field => translated
-    ? card[`${field}_en`] || "Traducción no disponible. Consulta el texto original."
+    ? card[`${field}_en`] || "Translation not available. Check the original text."
     : card[field]).join("\n\n");
 }
 
@@ -69,7 +69,7 @@ function showImage(image, placeholder, card, label) {
 function renderFilters() {
   const decks = [...new Set(cards.flatMap(card => card.mazos))].sort((a, b) => a.localeCompare(b, "es"));
   filters.replaceChildren();
-  for (const [value, label] of [["", "Cartas sueltas"], ...decks.map(deck => [deck, deck])]) {
+  for (const [value, label] of [["", "Loose cards"], ...decks.map(deck => [deck, deck])]) {
     const button = element("button", "deck-button", label);
     button.type = "button";
     button.dataset.deck = value;
@@ -88,7 +88,7 @@ function renderFilters() {
 
 function openCard(card) {
   document.querySelector("#dialog-title").textContent = card.card_id;
-  showImage(detailImage, detailImageEmpty, card, `Carta ${card.card_id}`);
+  showImage(detailImage, detailImageEmpty, card, `Card ${card.card_id}`);
   const meta = document.querySelector("#detail-meta");
   meta.replaceChildren();
   for (const value of [card.type_en || card.type, card.color_en || card.color, card.category_en || card.category]) {
@@ -108,20 +108,20 @@ function openCard(card) {
 function cardTile(card) {
   const button = element("button", "card-tile");
   button.type = "button";
-  button.setAttribute("aria-label", `Ver carta ${card.card_id}${card.type_en ? `, ${card.type_en}` : ""}`);
+  button.setAttribute("aria-label", `View card ${card.card_id}${card.type_en ? `, ${card.type_en}` : ""}`);
   const art = element("div", "card-art");
   const image = element("img");
   image.loading = "lazy";
   image.referrerPolicy = "no-referrer";
-  const placeholder = element("span", "image-empty", "Imagen no disponible");
+  const placeholder = element("span", "image-empty", "Image not available");
   showImage(image, placeholder, card, "");
   art.append(image, placeholder, element("span", "card-index", card.card_id), element("span", "card-arrow", "↗"));
   const info = element("div", "card-info");
   const top = element("div", "card-info-top");
-  top.append(element("span", "card-id", card.card_id), element("span", "type-badge", card.type_en || card.type || "CARTA"));
+  top.append(element("span", "card-id", card.card_id), element("span", "type-badge", card.type_en || card.type || "CARD"));
   const summary = element("p", "card-description", abilityText(card, true));
   const bottom = element("div", "card-bottom");
-  bottom.append(element("span", "", card.color_en || card.color || "SIN COLOR"), element("span", "", "VER CARTA ↗"));
+  bottom.append(element("span", "", card.color_en || card.color || "NO COLOR"), element("span", "", "VIEW CARD ↗"));
   info.append(top, summary, bottom);
   button.append(art, info);
   button.addEventListener("click", () => openCard(card));
@@ -130,13 +130,13 @@ function cardTile(card) {
 
 function renderCards() {
   if (selectedDeck === null) {
-    resultsTitle.textContent = "Selecciona tus cartas";
+    resultsTitle.textContent = "Select your cards";
     count.textContent = "";
     grid.replaceChildren();
     message.hidden = false;
     message.textContent = cards.length
-      ? "Elige un mazo o Cartas sueltas para ver las cartas."
-      : "Todavía no hay cartas en el catálogo.";
+      ? "Choose a deck or Loose cards to view the cards."
+      : "There are no cards in the catalog yet.";
     return;
   }
   const query = search.value.trim().toLocaleLowerCase();
@@ -144,13 +144,13 @@ function renderCards() {
     if (selectedDeck && !card.mazos.includes(selectedDeck)) return false;
     return card.card_id.toLocaleLowerCase().includes(query);
   });
-  resultsTitle.textContent = selectedDeck || "Cartas sueltas";
-  count.textContent = `${visible.length} ${visible.length === 1 ? "CARTA" : "CARTAS"}`;
+  resultsTitle.textContent = selectedDeck || "Loose cards";
+  count.textContent = `${visible.length} ${visible.length === 1 ? "CARD" : "CARDS"}`;
   grid.replaceChildren(...visible.map(cardTile));
   message.hidden = visible.length > 0;
   if (!visible.length) message.textContent = cards.length
-    ? "No encontramos cartas. Prueba otro ID o mazo."
-    : "Todavía no hay cartas en el catálogo.";
+    ? "No cards found. Try another ID or deck."
+    : "There are no cards in the catalog yet.";
 }
 
 function validateCards(data) {
@@ -161,7 +161,7 @@ function validateCards(data) {
       || fields.some(field => typeof card[field] !== "string")
       || optionalFields.some(field => field in card && typeof card[field] !== "string")
       || !Array.isArray(card.mazos) || card.mazos.some(deck => typeof deck !== "string"))) {
-    throw new Error("El formato de cartas.json no es válido.");
+    throw new Error("The cartas.json format is not valid.");
   }
   return data;
 }
@@ -188,7 +188,7 @@ async function loadCards() {
   } catch (error) {
     count.textContent = "ERROR";
     message.hidden = false;
-    message.textContent = `No se pudo cargar cartas.json (${error.message}). Comprueba que el archivo esté junto a la página y ábrela desde un servidor web.`;
+    message.textContent = `Could not load cartas.json (${error.message}). Make sure the file is next to the page and open it from a web server.`;
   }
 }
 
