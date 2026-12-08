@@ -48,7 +48,9 @@ Para descargar sin traducir ni usar una clave:
 python .\conan_cartas.py --sin-traduccion
 ```
 
-Después puedes ejecutar el comando normal para descargar y traducir. Cada carta encontrada se guarda en `docs/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `docs`.
+Después puedes ejecutar el comando normal para descargar y traducir. Cada carta nueva se guarda en `docs/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Las cartas que ya están guardadas se omiten para no volver a consultarlas ni traducirlas; sus mazos se siguen sincronizando con los TXT. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `docs`.
+
+Para volver a consultar y actualizar las cartas incluidas en los TXT, ejecuta `python .\conan_cartas.py --actualizar-cartas`. Este modo puede consumir cuota de DeepL; agrega `--sin-traduccion` para actualizar solo los datos japoneses.
 
 ## Resultado
 
@@ -56,9 +58,9 @@ Después puedes ejecutar el comando normal para descargar y traducir. Cada carta
 
 Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
 
-Cada objeto contiene `card_id` (ID), `name` (nombre del catálogo), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. El nombre japonés se obtiene de `title` en el catálogo oficial y se traduce como `name_en`. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir estos campos a un catálogo anterior, vuelve a ejecutar el script; los textos nuevos se traducen con DeepL y pueden consumir cuota.
+Cada objeto contiene `card_id` (ID), `name` (nombre del catálogo), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. El nombre japonés se obtiene de `title` en el catálogo oficial y se traduce como `name_en`. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir estos campos a un catálogo anterior, usa `--actualizar-cartas`; los textos nuevos se traducen con DeepL y pueden consumir cuota.
 
-También se guardan `level` (nivel, obtenido del campo `cost` del catálogo), `ap` y `lp` como texto, sin traducción; cuando no corresponden o faltan, quedan vacíos. Para añadirlos a las cartas existentes incluidas en los TXT, vuelve a ejecutar el script; puedes usar `--sin-traduccion` para actualizarlas sin DeepL.
+También se guardan `level` (nivel, obtenido del campo `cost` del catálogo), `ap` y `lp` como texto, sin traducción; cuando no corresponden o faltan, quedan vacíos. Para añadirlos a las cartas existentes incluidas en los TXT, usa `--actualizar-cartas`; puedes agregar `--sin-traduccion` para actualizarlas sin DeepL.
 
 `image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. `local_image_url` es la ruta de la copia local cuando se ha descargado. El script de cartas no descarga imágenes.
 

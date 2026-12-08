@@ -68,7 +68,9 @@ class AbilityTests(unittest.TestCase):
             with patch.object(conan_cartas, "find_card", return_value=source), \
                     patch.object(conan_cartas, "translate_texts") as translate, \
                     patch.object(conan_cartas.time, "sleep"):
-                self.assertEqual(conan_cartas.main(["--directorio", str(root), "--sin-traduccion"]), 0)
+                self.assertEqual(conan_cartas.main([
+                    "--directorio", str(root), "--sin-traduccion", "--actualizar-cartas"
+                ]), 0)
             translate.assert_not_called()
             saved = conan_cartas.load_cards(output)["0119"]
             self.assertEqual([saved[field] for field in conan_cartas.STAT_FIELDS],
@@ -77,6 +79,29 @@ class AbilityTests(unittest.TestCase):
             self.assertEqual(saved["name"], "怪盗キッド")
             self.assertEqual(saved["feature_en"], "Ability")
             self.assertFalse(any(f"{field}_en" in saved for field in conan_cartas.STAT_FIELDS))
+
+    def test_existing_cards_are_skipped_while_new_cards_are_downloaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "docs" / "cartas.json"
+            existing = conan_cartas.card_row({"card_id": "A"}, {})
+            conan_cartas.write_cards(output, {"A": existing})
+            (root / "Cartas sueltas.txt").write_text("A\nB\n", encoding="utf-8")
+            source = {"card_id": "B", "title": "Nueva carta"}
+            with patch.object(conan_cartas, "find_card", return_value=source) as find_card, \
+                    patch.object(conan_cartas.time, "sleep"):
+                self.assertEqual(conan_cartas.main([
+                    "--directorio", str(root), "--sin-traduccion"
+                ]), 0)
+            find_card.assert_called_once_with("B")
+            saved = conan_cartas.load_cards(output)
+            self.assertEqual(set(saved), {"A", "B"})
+            with patch.object(conan_cartas, "find_card") as find_card, \
+                    patch.object(conan_cartas.time, "sleep"):
+                self.assertEqual(conan_cartas.main([
+                    "--directorio", str(root), "--sin-traduccion"
+                ]), 0)
+            find_card.assert_not_called()
 
     def test_absent_and_invalid_stats(self):
         row = conan_cartas.card_row({"card_id": "P004", "cost": None, "ap": None, "lp": "0"}, {})

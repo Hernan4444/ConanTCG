@@ -394,8 +394,11 @@ def main(argv=None):
     parser.add_argument("--deepl-pro", action="store_true", help="Usar el endpoint de DeepL API Pro")
     mode.add_argument("--actualizar-enlaces", action="store_true", help="Actualizar enlaces del JSON sin traducir")
     mode.add_argument("--actualizar-traducciones", action="store_true", help="Volver a traducir la cache y las cartas guardadas")
+    parser.add_argument("--actualizar-cartas", action="store_true", help="Volver a descargar las cartas incluidas en los TXT")
     parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene Mazos y Cartas sueltas.txt")
     args = parser.parse_args(argv)
+    if args.actualizar_cartas and (args.actualizar_enlaces or args.actualizar_traducciones):
+        parser.error("--actualizar-cartas no se puede combinar con otros modos de actualizacion")
     root = args.directorio.resolve()
     output = root / "docs" / "cartas.json"
     cache_path = root / "docs" / "traducciones.json"
@@ -434,6 +437,10 @@ def main(argv=None):
         missing = []
         found = 0
         for card_id in ids:
+            if card_id in cards and not args.actualizar_cartas:
+                found += 1
+                print(f"{card_id} ya esta guardada; se omite.", flush=True)
+                continue
             print(f"Buscando {card_id}...", flush=True)
             card = find_card(card_id)
             if card is None:
