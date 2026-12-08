@@ -25,12 +25,15 @@ CARDS_URL = urljoin(SITE, "cardlist/cards")
 IMAGE_URL = urljoin(SITE, "storage/card/")
 ABILITY_FIELDS = ("feature", "hirameki", "cut_in", "henso")
 EXTRA_ABILITY_FIELDS = ABILITY_FIELDS[1:]
-TRANSLATED_FIELDS = ("type", "color", "category") + ABILITY_FIELDS
+TRANSLATED_FIELDS = ("name", "type", "color", "category") + ABILITY_FIELDS
 CARD_FIELDS = ("card_id", "type", "type_en", "color", "color_en",
                "category", "category_en", "feature", "feature_en")
+OPTIONAL_CARD_FIELDS = ("name", "name_en")
 EXTRA_CARD_FIELDS = tuple(field + suffix for field in EXTRA_ABILITY_FIELDS for suffix in ("", "_en"))
+STAT_FIELDS = ("level", "ap", "lp")
 LINK_FIELDS = ("source_url", "image_url", "local_image_url")
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
+BRACKETED_TERM = re.compile(r"【[^【】〚〛［］]+】|〚[^【】〚〛［］]+〛|［[^【】〚〛［］]+］")
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 
 
@@ -179,17 +182,24 @@ def finish_translation(text, replacements):
     return re.sub(r"(?:(?<=[\]\)])(?=[A-Za-z0-9\[(])|(?<=[A-Za-z0-9])(?=\())", " ", result)
 
 
-def translate_texts(texts, key, pro, cache, cache_path, terms, force=False):
+def translate_batches(texts, key, pro, cache, cache_path, terms, force=False, tag_bodies=False):
     missing = list(dict.fromkeys(text for text in texts if force or text not in cache))
     endpoint = "https://api.deepl.com/v2/translate" if pro else "https://api-free.deepl.com/v2/translate"
     while missing:
         batch = []
         prepared = []
+        batch_replacements = []
         while missing and len(batch) < 50:
             original = missing[0]
-            markup, replacements, remaining = prepare_translation(original, terms)
+            text = original[1:-1] if tag_bodies else original
+            markup, replacements, remaining = prepare_translation(text, terms)
             if not JAPANESE.search(remaining):
-                cache[original] = finish_translation(markup, replacements)
+                translated = finish_translation(markup, replacements)
+                if tag_bodies:
+                    if not translated.strip():
+                        raise ValueError(f"Traduccion vacia para {original}")
+                    translated = f"[{translated.strip()}]"
+                cache[original] = translated
                 save_cache(cache_path, cache)
                 missing.pop(0)
                 continue
@@ -204,6 +214,7 @@ def translate_texts(texts, key, pro, cache, cache_path, terms, force=False):
                 break
             batch.append(missing.pop(0))
             prepared.append(markup)
+            batch_replacements.append(replacements)
         if not batch:
             continue
         payload = json.dumps({
@@ -220,12 +231,33 @@ def translate_texts(texts, key, pro, cache, cache_path, terms, force=False):
         translated = [item["text"] for item in translations]
         if not all(isinstance(item, str) and item for item in translated):
             raise ValueError("DeepL devolvio una traduccion vacia o invalida")
-        translated = [finish_translation(value, prepare_translation(original, terms)[1])
-                      for original, value in zip(batch, translated)]
+        translated = [finish_translation(value, replacements)
+                      for value, replacements in zip(translated, batch_replacements)]
         if not all(value.strip() for value in translated):
             raise ValueError("DeepL devolvio una traduccion vacia o invalida")
+        if tag_bodies:
+            translated = [f"[{value.strip()}]" for value in translated]
         cache.update(zip(batch, translated))
         save_cache(cache_path, cache)
+
+
+def translate_texts(texts, key, pro, cache, cache_path, terms, force=False):
+    missing = list(dict.fromkeys(text for text in texts if force or text not in cache))
+    pattern = re.compile("|".join(
+        [re.escape(term) for term in sorted(terms, key=len, reverse=True)]
+        + [BRACKETED_TERM.pattern]
+    ))
+    tags = dict.fromkeys(
+        match.group()
+        for text in missing
+        for match in pattern.finditer(text)
+        if match.group() not in terms and BRACKETED_TERM.fullmatch(match.group())
+        and JAPANESE.search(match.group())
+    )
+    translate_batches(tags, key, pro, cache, cache_path, terms, tag_bodies=True)
+    tag_terms = {tag: cache[tag] for tag in tags}
+    tag_terms.update(terms)
+    translate_batches(missing, key, pro, cache, cache_path, tag_terms, force=force)
 
 
 def update_translations(cards, output, cache, cache_path, terms, key, pro):
@@ -255,9 +287,11 @@ def load_cards(path):
     for row in data:
         if (not isinstance(row, dict)
                 or not set(CARD_FIELDS) <= set(row)
-                or not set(row) <= set(CARD_FIELDS) | set(EXTRA_CARD_FIELDS) | set(LINK_FIELDS) | {"mazos"}
+                or not set(row) <= set(CARD_FIELDS) | set(OPTIONAL_CARD_FIELDS) | set(EXTRA_CARD_FIELDS) | set(STAT_FIELDS) | set(LINK_FIELDS) | {"mazos"}
                 or not all(isinstance(row[field], str) for field in CARD_FIELDS)
+                or not all(isinstance(row.get(field, ""), str) for field in OPTIONAL_CARD_FIELDS)
                 or not all(isinstance(row.get(field, ""), str) for field in EXTRA_CARD_FIELDS)
+                or not all(isinstance(row.get(field, ""), str) for field in STAT_FIELDS)
                 or not all(isinstance(row.get(field, ""), str) for field in LINK_FIELDS)
                 or not ID_PATTERN.fullmatch(row["card_id"])
                 or not isinstance(row.get("mazos", []), list)
@@ -286,6 +320,7 @@ def image_url(card):
 def card_row(card, cache, previous=None, decks=None):
     row = {
         "card_id": card["card_id"],
+        "name": card.get("title") or "",
         "mazos": list(decks or []),
         "source_url": source_url(card["card_id"]),
         "image_url": image_url(card) or (previous.get("image_url", "") if previous else ""),
@@ -294,6 +329,11 @@ def card_row(card, cache, previous=None, decks=None):
         "category": ", ".join(card.get(f"category{i}") or "" for i in range(1, 4) if card.get(f"category{i}")),
         "feature": card.get("feature") or "",
     }
+    for field, source_field in (("level", "cost"), ("ap", "ap"), ("lp", "lp")):
+        value = card.get(source_field)
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"Valor invalido para {source_field} de {card['card_id']}")
+        row[field] = value if value is not None else ""
     if previous and "local_image_url" in previous:
         row["local_image_url"] = previous["local_image_url"] if row["image_url"] == previous["image_url"] else ""
     for field in EXTRA_ABILITY_FIELDS:

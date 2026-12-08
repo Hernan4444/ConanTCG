@@ -87,11 +87,11 @@ function renderFilters() {
 }
 
 function openCard(card) {
-  document.querySelector("#dialog-title").textContent = card.card_id;
+  document.querySelector("#dialog-title").textContent = card.name_en || card.name || card.card_id;
   showImage(detailImage, detailImageEmpty, card, `Card ${card.card_id}`);
   const meta = document.querySelector("#detail-meta");
   meta.replaceChildren();
-  for (const value of [card.type_en || card.type, card.color_en || card.color, card.category_en || card.category]) {
+  for (const value of [card.card_id, card.type_en || card.type, card.color_en || card.color, card.category_en || card.category]) {
     if (value) meta.append(element("span", "meta-pill", value));
   }
   document.querySelector("#detail-ability").textContent = abilityText(card, true);
@@ -119,10 +119,11 @@ function cardTile(card) {
   const info = element("div", "card-info");
   const top = element("div", "card-info-top");
   top.append(element("span", "card-id", card.card_id), element("span", "type-badge", card.type_en || card.type || "CARD"));
+  const name = element("p", "card-name", card.name_en || card.name || card.card_id);
   const summary = element("p", "card-description", abilityText(card, true));
   const bottom = element("div", "card-bottom");
   bottom.append(element("span", "", card.color_en || card.color || "NO COLOR"), element("span", "", "VIEW CARD ↗"));
-  info.append(top, summary, bottom);
+  info.append(top, name, summary, bottom);
   button.append(art, info);
   button.addEventListener("click", () => openCard(card));
   return button;
@@ -156,7 +157,8 @@ function renderCards() {
 function validateCards(data) {
   const fields = ["card_id", "type", "type_en", "color", "color_en", "category",
     "category_en", "feature", "feature_en", "image_url", "source_url"];
-  const optionalFields = ["local_image_url", ...abilityFields.slice(1).flatMap(field => [field, `${field}_en`])];
+  const optionalFields = ["name", "name_en", "local_image_url",
+    ...abilityFields.slice(1).flatMap(field => [field, `${field}_en`])];
   if (!Array.isArray(data) || data.some(card => !card || typeof card !== "object"
       || fields.some(field => typeof card[field] !== "string")
       || optionalFields.some(field => field in card && typeof card[field] !== "string")

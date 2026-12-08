@@ -56,7 +56,9 @@ Después puedes ejecutar el comando normal para descargar y traducir. Cada carta
 
 Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
 
-Cada objeto contiene `card_id` (ID), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir las habilidades adicionales a un catálogo anterior, vuelve a ejecutar el script normalmente; los textos nuevos se traducen con DeepL y pueden consumir cuota.
+Cada objeto contiene `card_id` (ID), `name` (nombre del catálogo), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. El nombre japonés se obtiene de `title` en el catálogo oficial y se traduce como `name_en`. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir estos campos a un catálogo anterior, vuelve a ejecutar el script; los textos nuevos se traducen con DeepL y pueden consumir cuota.
+
+También se guardan `level` (nivel, obtenido del campo `cost` del catálogo), `ap` y `lp` como texto, sin traducción; cuando no corresponden o faltan, quedan vacíos. Para añadirlos a las cartas existentes incluidas en los TXT, vuelve a ejecutar el script; puedes usar `--sin-traduccion` para actualizarlas sin DeepL.
 
 `image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. `local_image_url` es la ruta de la copia local cuando se ha descargado. El script de cartas no descarga imágenes.
 
@@ -74,13 +76,15 @@ Las traducciones automáticas pueden contener errores, especialmente nombres y t
 
 Al traducir un texto nuevo, el script reconoce las expresiones del diccionario, da prioridad a la coincidencia más larga y protege su traducción mientras DeepL traduce el resto en contexto. Las expresiones no reconocidas también se envían a DeepL. Si todo el texto japonés está en el diccionario, no se hace ninguna solicitud. Después se guarda la traducción completa en `docs/traducciones.json` y en la carta; la página no necesita el diccionario. Las solicitudes a DeepL pueden consumir cuota, incluso cuando incluyen términos protegidos.
 
+Las etiquetas japonesas entre `【】`, `〚〛` o `［］` que no estén en el diccionario se traducen por separado una sola vez, se guardan en la misma caché y se protegen al traducir el resto de cada texto. Así, una misma etiqueta reutiliza su traducción en distintas cartas. Los términos de `terminos.json` tienen prioridad sobre la caché; puedes añadir allí correcciones para esas etiquetas. Las etiquetas guardadas en la caché no se vuelven a traducir automáticamente.
+
 Editar `terminos.json` no modifica automáticamente las traducciones completas ya guardadas. Para volver a traducir todas las entradas de la caché y las cartas guardadas con el diccionario actual:
 
 ```powershell
 python .\conan_cartas.py --actualizar-traducciones
 ```
 
-Este comando puede consumir cuota y **reemplaza las traducciones existentes**, incluidas correcciones manuales. Guarda cada texto y actualiza las cartas correspondientes progresivamente. Si se interrumpe, puedes volver a ejecutarlo, aunque volverá a procesar también los textos ya actualizados. Con `--directorio` se usa el catálogo de esa carpeta, pero el diccionario sigue siendo el que está junto al script.
+Este comando puede consumir cuota y **reemplaza las traducciones completas existentes**, incluidas correcciones manuales. Es necesario ejecutarlo para aplicar las etiquetas consistentes a traducciones completas ya guardadas; reutiliza las traducciones de etiquetas de la caché salvo que se indiquen en `terminos.json`. Guarda cada texto y actualiza las cartas correspondientes progresivamente. Si se interrumpe, puedes volver a ejecutarlo, aunque volverá a procesar también los textos ya actualizados. Con `--directorio` se usa el catálogo de esa carpeta, pero el diccionario sigue siendo el que está junto al script.
 
 Si el JSON se creó antes de incluir enlaces de imagen, actualízalos sin traducir ni usar DeepL:
 
