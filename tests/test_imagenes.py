@@ -13,7 +13,7 @@ JPEG = b"\xff\xd8\xfftest\xff\xd9"
 
 class ImageTests(unittest.TestCase):
     def card(self, card_id, image_url):
-        card = conan_cartas.card_row({"card_id": card_id}, {}, decks=["Deck"])
+        card = conan_cartas.card_row({"card_id": card_id}, {})
         card["image_url"] = image_url
         return card
 
@@ -33,7 +33,7 @@ class ImageTests(unittest.TestCase):
             self.assertNotEqual(saved["A"]["local_image_url"].lower(), saved["a"]["local_image_url"].lower())
             for card_id in ("A", "a"):
                 self.assertEqual((output.parent / saved[card_id]["local_image_url"]).read_bytes(), JPEG)
-                self.assertEqual(saved[card_id]["mazos"], ["Deck"])
+                self.assertNotIn("mazos", saved[card_id])
             self.assertNotIn("local_image_url", saved["C"])
             with patch.object(descargar_imagenes, "request_bytes", return_value=JPEG) as request, \
                     patch.object(descargar_imagenes.time, "sleep"):

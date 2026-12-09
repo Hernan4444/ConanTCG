@@ -1,0 +1,19 @@
+# Deck template. Copy this file, rename it (e.g. ct-d03.txt) and fill it in.
+# Format: <card ID> <quantity>   (IDs are text, keep leading zeros)
+# The 40 deck cards (characters + events only) must add up to exactly 40. Max 3 per ID.
+partner: P005
+case: 0146
+0133 x3
+0134 x3
+0135 x3
+0136 x3
+0137 x3
+0138 x3
+0139 x3
+0140 x3
+0141 x3
+0062 x2
+0142 x3
+0143 x3
+0144 x2
+0145 x3

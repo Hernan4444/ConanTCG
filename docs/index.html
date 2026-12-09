@@ -7,10 +7,15 @@
   <meta name="description" content="Quick translation lookup for Detective Conan Card Game.">
   <title>Conan TCG Translation</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="deck-builder.js" defer></script>
+  <script src="catalog-filters.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="shell">
+    <div class="builder-toolbar">
+      <button id="toggle-builder" class="builder-toggle" type="button" aria-expanded="false" aria-controls="builder">Deck builder</button>
+    </div>
     <section class="catalog" aria-label="Card catalog">
       <div class="controls">
         <div class="search-wrap">
@@ -22,17 +27,46 @@
           </div>
         </div>
         <div class="deck-wrap">
-          <div class="control-label"><span>SELECT CARDS</span><span class="scroll-hint">SWIPE <span aria-hidden="true">→</span></span></div>
-          <div id="deck-filters" class="deck-filters" role="group" aria-label="Filter by deck"></div>
+          <label class="control-label" for="deck-filters">SELECT CARDS</label>
+          <select id="deck-filters" disabled><option value="">Choose cards</option></select>
         </div>
       </div>
 
+      <div id="catalog-filters" class="catalog-filters" hidden>
+        <div>
+          <span class="control-label">COLOR</span>
+          <div id="color-filters" class="filter-buttons" role="group" aria-label="Filter by color"></div>
+        </div>
+        <div>
+          <span class="control-label">CARD TYPE</span>
+          <div id="type-filters" class="filter-buttons" role="group" aria-label="Filter by card type"></div>
+        </div>
+      </div>
       <div class="results-heading">
         <h1 id="results-title">Select your cards</h1>
         <p id="result-count" class="result-count" aria-live="polite">LOADING...</p>
       </div>
       <div id="message" class="message" role="status">Loading cards...</div>
       <div id="card-grid" class="card-grid"></div>
+    </section>
+    <section id="builder" class="builder" aria-labelledby="builder-title" hidden>
+      <div class="builder-heading"><h2 id="builder-title">Deck</h2><strong id="deck-total">0 / 40</strong></div>
+      <div id="deck-specials" class="deck-specials"></div>
+      <ul id="deck-list" class="deck-list" aria-label="Selected deck cards"></ul>
+      <label class="builder-label" for="deck-text">DECK TEXT</label>
+      <textarea id="deck-text" rows="8" readonly spellcheck="false"></textarea>
+      <div class="builder-actions">
+        <button id="copy-deck" type="button">Copy</button>
+        <button id="download-deck" type="button">Download .txt</button>
+        <button id="clear-deck" type="button">Clear deck</button>
+      </div>
+      <div id="clear-confirmation" class="clear-confirmation" hidden>
+        <span>Clear the entire deck?</span>
+        <button id="confirm-clear" type="button">Yes, clear</button>
+        <button id="cancel-clear" type="button">Cancel</button>
+      </div>
+      <p id="deck-status" class="deck-status" role="status"></p>
+      <div id="deck-validation" aria-live="polite"></div>
     </section>
   </main>
 

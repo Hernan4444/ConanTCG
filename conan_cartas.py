@@ -35,6 +35,8 @@ LINK_FIELDS = ("source_url", "image_url", "local_image_url")
 JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]")
 BRACKETED_TERM = re.compile(r"【[^【】〚〛［］]+】|〚[^【】〚〛［］]+〛|［[^【】〚〛［］]+］")
 ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
+DECK_SPECIAL_LINE = re.compile(r"(partner|case)\s*:\s*(\S+)", re.IGNORECASE)
+DECK_COUNT_LINE = re.compile(r"(\S+)\s+x(\d+)", re.IGNORECASE)
 
 
 class CardListParser(HTMLParser):
@@ -97,23 +99,50 @@ def find_card(card_id):
 
 
 def read_inputs(root):
-    deck_dir = root / "Mazos"
+    deck_dir = root / "decks"
     paths = sorted(deck_dir.glob("*.txt"), key=lambda path: path.name.casefold())
-    loose = root / "Cartas sueltas.txt"
-    if loose.is_file():
-        paths.append(loose)
+    decks = {}
     ids = {}
     for path in paths:
+        deck = {"partner": None, "case": None, "cards": {}}
+        seen = set()
         for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            special = DECK_SPECIAL_LINE.fullmatch(line)
+            counted = DECK_COUNT_LINE.fullmatch(line)
+            if special:
+                role, card_id = special.group(1).lower(), special.group(2)
+                if deck[role] is not None:
+                    raise ValueError(f"{path}, linea {number}: {role} duplicado")
+                deck[role] = card_id
+            elif counted:
+                card_id, copies = counted.group(1), int(counted.group(2))
+                if not 1 <= copies <= 3:
+                    raise ValueError(f"{path}, linea {number}: cantidad debe estar entre 1 y 3")
+                deck["cards"][card_id] = copies
+            else:
+                raise ValueError(f"{path}, linea {number}: linea invalida: {line!r}")
+            if not ID_PATTERN.fullmatch(card_id):
+                raise ValueError(f"{path}, linea {number}: ID invalido: {card_id!r}")
+            if card_id in seen:
+                raise ValueError(f"{path}, linea {number}: ID duplicado: {card_id!r}")
+            seen.add(card_id)
+            ids[card_id] = None
+        if not deck["partner"] or not deck["case"] or sum(deck["cards"].values()) != 40:
+            raise ValueError(f"{path}: se requiere un partner, un case y exactamente 40 cartas")
+        decks[path.stem] = deck
+    loose = root / "Cartas sueltas.txt"
+    if loose.is_file():
+        for number, line in enumerate(loose.read_text(encoding="utf-8-sig").splitlines(), 1):
             card_id = line.strip()
             if not card_id or card_id.startswith("#"):
                 continue
             if not ID_PATTERN.fullmatch(card_id):
-                raise ValueError(f"{path}, linea {number}: ID invalido: {card_id!r}")
-            decks = ids.setdefault(card_id, [])
-            if path != loose and path.stem not in decks:
-                decks.append(path.stem)
-    return ids
+                raise ValueError(f"{loose}, linea {number}: ID invalido: {card_id!r}")
+            ids[card_id] = None
+    return ids, decks
 
 
 def load_cache(path):
@@ -287,7 +316,7 @@ def load_cards(path):
     for row in data:
         if (not isinstance(row, dict)
                 or not set(CARD_FIELDS) <= set(row)
-                or not set(row) <= set(CARD_FIELDS) | set(OPTIONAL_CARD_FIELDS) | set(EXTRA_CARD_FIELDS) | set(STAT_FIELDS) | set(LINK_FIELDS) | {"mazos"}
+                or not set(row) <= set(CARD_FIELDS) | set(OPTIONAL_CARD_FIELDS) | set(EXTRA_CARD_FIELDS) | set(STAT_FIELDS) | set(LINK_FIELDS) | {"mazos", "copias"}
                 or not all(isinstance(row[field], str) for field in CARD_FIELDS)
                 or not all(isinstance(row.get(field, ""), str) for field in OPTIONAL_CARD_FIELDS)
                 or not all(isinstance(row.get(field, ""), str) for field in EXTRA_CARD_FIELDS)
@@ -296,9 +325,12 @@ def load_cards(path):
                 or not ID_PATTERN.fullmatch(row["card_id"])
                 or not isinstance(row.get("mazos", []), list)
                 or not all(isinstance(deck, str) and deck for deck in row.get("mazos", []))
-                or len(row.get("mazos", [])) != len(set(row.get("mazos", [])))):
+                or len(row.get("mazos", [])) != len(set(row.get("mazos", [])))
+                or not isinstance(row.get("copias", {}), dict)
+                or not all(isinstance(deck, str) and type(n) is int and n > 0 for deck, n in row.get("copias", {}).items())):
             raise ValueError(f"Carta invalida en {path}; no se modifico el JSON")
-        row.setdefault("mazos", [])
+        row.pop("mazos", None)
+        row.pop("copias", None)
         card_id = row["card_id"]
         row.setdefault("source_url", source_url(card_id))
         row.setdefault("image_url", "")
@@ -317,11 +349,10 @@ def image_url(card):
     return urljoin(IMAGE_URL, path) if path else ""
 
 
-def card_row(card, cache, previous=None, decks=None):
+def card_row(card, cache, previous=None):
     row = {
         "card_id": card["card_id"],
         "name": card.get("title") or "",
-        "mazos": list(decks or []),
         "source_url": source_url(card["card_id"]),
         "image_url": image_url(card) or (previous.get("image_url", "") if previous else ""),
         "type": card.get("type") or "",
@@ -347,16 +378,18 @@ def card_row(card, cache, previous=None, decks=None):
     return row
 
 
-def sync_decks(cards, ids):
-    for card_id, card in cards.items():
-        card["mazos"] = list(ids.get(card_id, []))
-
-
 def write_cards(path, cards):
     content = json.dumps(list(cards.values()), ensure_ascii=False, indent=2) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(content, encoding="utf-8")
+    temporary.replace(path)
+
+
+def write_decks(path, decks):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(decks, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
 
 
@@ -394,10 +427,11 @@ def main(argv=None):
     parser.add_argument("--deepl-pro", action="store_true", help="Usar el endpoint de DeepL API Pro")
     mode.add_argument("--actualizar-enlaces", action="store_true", help="Actualizar enlaces del JSON sin traducir")
     mode.add_argument("--actualizar-traducciones", action="store_true", help="Volver a traducir la cache y las cartas guardadas")
+    mode.add_argument("--actualizar-mazos", action="store_true", help="Regenerar decks.json sin descargar cartas")
     parser.add_argument("--actualizar-cartas", action="store_true", help="Volver a descargar las cartas incluidas en los TXT")
-    parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene Mazos y Cartas sueltas.txt")
+    parser.add_argument("--directorio", type=Path, default=ROOT, help="Carpeta que contiene decks y Cartas sueltas.txt")
     args = parser.parse_args(argv)
-    if args.actualizar_cartas and (args.actualizar_enlaces or args.actualizar_traducciones):
+    if args.actualizar_cartas and (args.actualizar_enlaces or args.actualizar_traducciones or args.actualizar_mazos):
         parser.error("--actualizar-cartas no se puede combinar con otros modos de actualizacion")
     root = args.directorio.resolve()
     output = root / "docs" / "cartas.json"
@@ -409,9 +443,13 @@ def main(argv=None):
                     raise ValueError(f"Se encontro {old_path}; mueve o compara el archivo con {root / 'docs' / name} antes de continuar")
         if args.actualizar_enlaces:
             return update_links(output)
-        ids = read_inputs(root) if not args.actualizar_traducciones else {}
+        ids, decks = read_inputs(root) if not args.actualizar_traducciones else ({}, {})
+        if args.actualizar_mazos:
+            write_decks(root / "docs" / "decks.json", decks)
+            print(f"Mazos guardados en {root / 'docs' / 'decks.json'}")
+            return 0
         if not ids and not args.actualizar_traducciones:
-            raise ValueError("No hay IDs en Mazos/*.txt ni en Cartas sueltas.txt")
+            raise ValueError("No hay IDs en decks/*.txt ni en Cartas sueltas.txt")
         key = ""
         if not args.sin_traduccion:
             if "DEEPL_API_KEY" in os.environ:
@@ -432,8 +470,8 @@ def main(argv=None):
             print(f"Traducciones guardadas en {output}")
             return 0
         if cards:
-            sync_decks(cards, ids)
             write_cards(output, cards)
+        write_decks(root / "docs" / "decks.json", decks)
         missing = []
         found = 0
         for card_id in ids:
@@ -449,7 +487,7 @@ def main(argv=None):
             else:
                 found += 1
                 previous = cards.get(card_id)
-                cards[card_id] = card_row(card, cache, previous, ids[card_id])
+                cards[card_id] = card_row(card, cache, previous)
                 if not image_url(card):
                     print(f"No hay imagen para {card_id} en el catalogo.", file=sys.stderr)
                 write_cards(output, cards)
@@ -459,7 +497,7 @@ def main(argv=None):
                     try:
                         translate_texts(texts, key, args.deepl_pro, cache, cache_path, terms)
                     finally:
-                        cards[card_id] = card_row(card, cache, previous, ids[card_id])
+                        cards[card_id] = card_row(card, cache, previous)
                         write_cards(output, cards)
                 print(f"Guardada {card_id} en {output}", flush=True)
             time.sleep(0.3)

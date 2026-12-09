@@ -4,13 +4,17 @@ Script para descargar datos del [catálogo oficial](https://www.takaratomy.co.jp
 
 ## Preparar los archivos
 
-Pon un archivo `.txt` por mazo en `Mazos`, por ejemplo `Mazos/Mi mazo.txt`. Escribe un **ID exacto** por línea, respetando los ceros iniciales:
+Pon un archivo `.txt` por mazo en `decks`, por ejemplo `decks/Mi mazo.txt`. Usa `partner: <ID>`, `case: <ID>` y `<ID> x<copias>` (el ID es texto, respeta los ceros iniciales):
 
 ```text
-0903
+partner: P001
+case: 0104
+0091 x3
 ```
 
-Añade las cartas que no pertenecen a un mazo en `Cartas sueltas.txt` con el mismo formato. Las líneas vacías y las que comienzan con `#` se ignoran. Guarda los TXT en UTF-8.
+Cada mazo debe tener un partner, un case y exactamente 40 cartas, con un máximo de 3 copias por ID y sin IDs repetidos. El frontend muestra una copia por carta y, en la esquina izquierda, el número de copias (no aplica a partner ni case).
+
+Añade las cartas que no pertenecen a un mazo en `Cartas sueltas.txt`, con un ID por línea. Las líneas vacías y las que comienzan con `#` se ignoran. Guarda los TXT en UTF-8.
 
 ## Ejecutar
 
@@ -48,23 +52,60 @@ Para descargar sin traducir ni usar una clave:
 python .\conan_cartas.py --sin-traduccion
 ```
 
-Después puedes ejecutar el comando normal para descargar y traducir. Cada carta nueva se guarda en `docs/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Las cartas que ya están guardadas se omiten para no volver a consultarlas ni traducirlas; sus mazos se siguen sincronizando con los TXT. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON; corrige el error y vuelve a ejecutar. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `docs`.
+Cada carta nueva se guarda en `docs/cartas.json` inmediatamente después de descargarla y se actualiza tras traducirla. Las cartas que ya están guardadas se omiten para no volver a consultarlas ni traducirlas; `docs/decks.json` se genera a partir de los TXT. Por eso, para traducir cartas ya guardadas con `--sin-traduccion` o con una traducción incompleta, usa `--actualizar-cartas` con una clave de DeepL; el comando normal las omite. Si falla la descarga o traducción, las cartas ya guardadas permanecen en el JSON: corrige el error y vuelve a ejecutar, usando `--actualizar-cartas` si alguna carta quedó sin traducir. Si no se encuentra algún ID se informa en pantalla y se devuelve un código de error; los IDs encontrados se guardan. Con `--directorio`, los TXT se leen de la carpeta indicada y los JSON se guardan en su subcarpeta `docs`.
+
+Para regenerar solamente los mazos, sin descargar cartas ni usar DeepL, ejecuta `python .\conan_cartas.py --actualizar-mazos`. Si añadiste IDs nuevos, ejecuta también el comando normal o `--sin-traduccion` para incorporarlos al catálogo.
 
 Para volver a consultar y actualizar las cartas incluidas en los TXT, ejecuta `python .\conan_cartas.py --actualizar-cartas`. Este modo puede consumir cuota de DeepL; agrega `--sin-traduccion` para actualizar solo los datos japoneses.
 
+## Flujos para añadir o actualizar un mazo
+
+Ejecuta los comandos desde la carpeta del proyecto. En ambos casos, crea o edita `decks\Nombre del mazo.txt` en UTF-8 con el formato y las reglas de [Preparar los archivos](#preparar-los-archivos). También puedes descargar el TXT desde **Deck builder** y guardarlo en `decks`. El nombre del archivo, sin `.txt`, será el nombre del mazo en el selector de la página.
+
+### 1. Todas las cartas ya existen y están traducidas
+
+1. Comprueba que todos los IDs del TXT, incluidos partner y case, estén en `docs\cartas.json` y tengan sus traducciones disponibles. Si falta alguna carta o traducción, sigue el segundo flujo. Si solo faltan imágenes locales, ejecuta `python .\descargar_imagenes.py`; la página también puede usar la imagen oficial si no hay copia local.
+2. Regenera los mazos:
+
+   ```powershell
+   python .\conan_cartas.py --actualizar-mazos
+   ```
+
+   Esto valida los TXT y actualiza `docs\decks.json`, sin consultar el catálogo ni DeepL. No comprueba que los IDs existan en `cartas.json`.
+3. Sirve la página como se indica en [Página web para jugar](#página-web-para-jugar), recárgala y selecciona el mazo para comprobar sus cartas y cantidades. Para una página publicada, publica el `docs\decks.json` actualizado junto con el catálogo y demás archivos de `docs`; después recarga la página publicada.
+
+### 2. Hay cartas nuevas que requieren traducción e imagen
+
+1. Instala la dependencia y configura la clave de DeepL como se indica en [Ejecutar](#ejecutar). La traducción puede consumir cuota o generar cargos; añade `--deepl-pro` al comando siguiente si usas API Pro.
+2. Regenera los mazos y descarga y traduce las cartas que aún no estén guardadas:
+
+   ```powershell
+   python .\conan_cartas.py
+   ```
+
+   El comando actualiza `docs\decks.json`, guarda las cartas en `docs\cartas.json` y reutiliza la caché `docs\traducciones.json`. Si una carta ya estaba guardada sin traducir, usa `python .\conan_cartas.py --actualizar-cartas` para volver a consultar las cartas incluidas en los TXT y completar sus traducciones; añade también `--deepl-pro` si corresponde.
+3. Descarga las imágenes locales:
+
+   ```powershell
+   python .\descargar_imagenes.py
+   ```
+
+   Las imágenes se guardan en `docs\imagenes` y sus rutas en `docs\cartas.json`. El comando reutiliza las imágenes válidas ya descargadas.
+4. Revisa los errores o IDs no encontrados y corrígelos antes de continuar. Comprueba el mazo, las traducciones y las imágenes en la página local. Para una página publicada, publica `docs\decks.json`, `docs\cartas.json` y las imágenes nuevas junto con los demás archivos necesarios de `docs`; después recarga la página publicada. `docs\traducciones.json` es una caché para el script y no es necesario publicarla.
+
 ## Resultado
 
-`docs/cartas.json` contiene una lista de objetos, uno por ID, aunque aparezca varias veces o en distintos TXT. El campo `mazos` es una lista con los nombres de los archivos de mazo sin `.txt`, por ejemplo `["Mazo A", "Mazo B"]`. Una carta que solo está en `Cartas sueltas.txt` tiene `"mazos": []`. Las repeticiones de un ID dentro del mismo mazo no se registran en el JSON.
+`docs/cartas.json` contiene solo información de las cartas, una por ID. `docs/decks.json` contiene un objeto por nombre de mazo (nombre del TXT sin `.txt`), con los IDs `partner` y `case` y un objeto `cards` que asigna a cada ID su número de copias. Los IDs conservan los ceros iniciales.
 
 Se busca la coincidencia exacta del campo `card_id`, no los resultados parecidos de la búsqueda. Si hay varias versiones del mismo ID, se usa la primera del catálogo.
 
-Cada objeto contiene `card_id` (ID), `name` (nombre del catálogo), `mazos`, `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. El nombre japonés se obtiene de `title` en el catálogo oficial y se traduce como `name_en`. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir estos campos a un catálogo anterior, usa `--actualizar-cartas`; los textos nuevos se traducen con DeepL y pueden consumir cuota.
+Cada objeto contiene `card_id` (ID), `name` (nombre del catálogo), `type` (tipo de carta), `color`, `category` (características), `feature` (habilidad principal) y las habilidades adicionales `hirameki`, `cut_in` y `henso`, además de los campos `_en` con sus traducciones. El nombre japonés se obtiene de `title` en el catálogo oficial y se traduce como `name_en`. Las tres características del catálogo se combinan en `category`. Los valores de texto ausentes quedan como cadenas vacías. Los IDs se guardan como texto, incluidos los ceros iniciales. Para añadir estos campos a un catálogo anterior, usa `--actualizar-cartas`; los textos nuevos se traducen con DeepL y pueden consumir cuota.
 
 También se guardan `level` (nivel, obtenido del campo `cost` del catálogo), `ap` y `lp` como texto, sin traducción; cuando no corresponden o faltan, quedan vacíos. Para añadirlos a las cartas existentes incluidas en los TXT, usa `--actualizar-cartas`; puedes agregar `--sin-traduccion` para actualizarlas sin DeepL.
 
 `image_url` enlaza a la imagen de la primera versión encontrada; `source_url` enlaza a la búsqueda oficial por ID, que puede mostrar también otras cartas o versiones. `local_image_url` es la ruta de la copia local cuando se ha descargado. El script de cartas no descarga imágenes.
 
-Al ejecutar el script se sincronizan los mazos de todas las cartas ya guardadas con los TXT, antes de hacer descargas. El JSON conserva las cartas existentes aunque se eliminen de los TXT, pero sus mazos se actualizan a `[]`; para quitarlas del catálogo, edita el JSON. Si no hay ningún ID en los TXT, el script avisa sin actualizar el archivo. Al actualizar una carta, se conservan sus traducciones anteriores cuando el texto japonés no cambió.
+Al ejecutar el script normalmente se regeneran los mazos antes de hacer descargas. El catálogo conserva las cartas existentes aunque se eliminen de los TXT; para quitarlas, edita el JSON. Si no hay ningún ID en los TXT, el script avisa sin actualizar el catálogo. Al actualizar una carta, se conservan sus traducciones anteriores cuando el texto japonés no cambió.
 
 Las traducciones automáticas pueden contener errores, especialmente nombres y terminología del juego. `docs/traducciones.json` guarda una caché para no volver a consumir cuota por textos ya traducidos. `--sin-traduccion` no usa la caché ni solicita traducciones, pero conserva las traducciones ya presentes en el JSON para textos que no hayan cambiado.
 
@@ -110,7 +151,11 @@ Si cambia el enlace oficial al actualizar una carta, se descarta su ruta local a
 
 ## Página web para jugar
 
-La carpeta `docs` contiene una página estática. Al abrirla no se muestran cartas ni se descargan imágenes: selecciona un mazo o **Cartas sueltas**, busca por ID y toca una carta para ver su imagen, habilidad en inglés y texto original. **Cartas sueltas** incluye todas las cartas, también las de los mazos. La página intenta cargar primero las imágenes locales; si faltan o fallan, utiliza el enlace al sitio oficial, que necesita conexión.
+La carpeta `docs` contiene una página estática que necesita `cartas.json` y `decks.json`. Al abrirla no se muestran cartas ni se descargan imágenes: selecciona un mazo o **All cards** en el selector, busca por ID y toca una carta para ver su imagen, habilidad en inglés y texto original. **All cards** incluye todas las cartas, también las de los mazos; el número de copias sobre la imagen solo se muestra al seleccionar un mazo concreto. La página intenta cargar primero las imágenes locales; si faltan o fallan, utiliza el enlace al sitio oficial, que necesita conexión.
+
+En **All cards** puedes filtrar por uno o varios colores y tipos: se acepta cualquiera de los colores seleccionados y cualquiera de los tipos seleccionados, pero la carta debe cumplir ambos filtros. Una carta multicolor coincide si tiene al menos uno de los colores elegidos. Sin selección en un grupo, ese grupo no restringe los resultados. Al cambiar a un mazo predefinido los filtros se ocultan y dejan de aplicarse; al volver a **All cards**, conservan sus selecciones.
+
+Pulsa **Deck builder** para mostrar u ocultar el panel y los botones de construcción. En **Deck**, usa los botones de las cartas para seleccionar un partner, un case y hasta tres copias de cada personaje o evento. Los contadores bajo las cartas representan la selección actual, independientemente de las copias del mazo predefinido que aparecen sobre las imágenes. El panel muestra las advertencias de validación sin impedir copiar o descargar el texto `.txt`; **Clear deck** pide confirmación. La selección se guarda en el almacenamiento local del navegador y permanece al ocultar el panel o recargar la página, siempre que el navegador permita ese almacenamiento.
 
 El descargador usa directamente `docs/cartas.json`; no hace falta copiarlo. Si quedan JSON de versiones anteriores en la carpeta principal o en `web`, compara su contenido con los de `docs` y muévelos o elimina los duplicados antes de ejecutar el script.
 
